@@ -14,7 +14,7 @@
  *     "hora":        "13:30",
  *     "personas":    3,
  *     "nombre":      "Juan García",
- *     "telefono":    "+34624114533",
+ *     "telefono":    "+34600111222",
  *     "notas":       "Alergia al marisco",
  *     "status":      "confirmed",        // confirmed | cancelled | pending
  *     "turno":       "comida",           // opcional: se deduce de la hora

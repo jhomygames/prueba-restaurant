@@ -17,7 +17,7 @@ ventana negra donde se escriben comandos). Si ya has ejecutado comandos antes en
 esta carpeta, salta este apartado.
 
 1. Abre la carpeta del proyecto:
-   `C:\Users\jhoma\Documents\Claude\Agent restaurant Antony project`
+   `<carpeta-del-proyecto>`
 2. Abre una terminal ahí. En Windows: escribe `cmd` en la barra de direcciones
    del explorador de archivos (donde pone la ruta de la carpeta) y pulsa Enter.
 3. Comprueba que el archivo `.env` existe en esa carpeta. Es el que guarda las

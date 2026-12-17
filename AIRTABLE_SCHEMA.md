@@ -115,7 +115,7 @@ adelante si se necesita reportes/vistas de calendario nativas de Airtable.
 | LopdAcepta | Checkbox | consentimiento de tratamiento de datos |
 
 **La búsqueda por `Telefono` es tolerante a formatos**: se compara por los 9
-últimos dígitos, así que `624114533` y `+34624114533` se reconocen como la
+últimos dígitos, así que `600111222` y `+34600111222` se reconocen como la
 misma persona. Sin eso, cada forma de transcribir el número creaba una ficha
 distinta y partía en dos las visitas y los alérgenos conocidos del cliente
 (ver `src/services/phone.js`).

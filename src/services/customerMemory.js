@@ -36,7 +36,7 @@ function toCustomerShape(record) {
  * Busca la ficha del cliente tolerando formatos distintos del mismo número.
  *
  * Un match exacto no basta: el agente de voz transcribe unas veces
- * "+34624114533" y otras "624114533", y con comparación literal cada variante
+ * "+34600111222" y otras "600111222", y con comparación literal cada variante
  * creaba una ficha nueva, partiendo en dos las visitas y — peor — los alérgenos
  * conocidos de esa persona. Se compara por los 9 últimos dígitos.
  *

@@ -29,7 +29,7 @@ const menuJson = require(path.join(PROJECT, "src/config/menu.json"));
 
 const PAT = process.env.AIRTABLE_API_KEY;
 const REGISTRO = process.env.REGISTRO_BASE_ID;
-const WORKSPACE = process.env.AIRTABLE_WORKSPACE_ID || "wsppL40IyC9IFHp7X";
+const WORKSPACE = process.env.AIRTABLE_WORKSPACE_ID;
 
 const H = { Authorization: `Bearer ${PAT}`, "Content-Type": "application/json" };
 

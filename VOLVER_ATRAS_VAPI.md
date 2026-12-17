@@ -5,8 +5,8 @@ devolver el teléfono a como estaba (atendido por los flujos de n8n).
 
 ## Qué se cambió el 2026-08-09
 
-El teléfono **+34911676905** lo atiende el agente **"Lumos Automation Marta (enlazado)"**
-(`b82581ed-3c44-4eca-8629-643abdc26e86`). Su guion **no se tocó**: sigue siendo
+El teléfono **+34910000000** lo atiende el agente **"Lumos Automation Marta (enlazado)"**
+(`<assistant-id-marta>`). Su guion **no se tocó**: sigue siendo
 el mismo que hablan los clientes. Lo único que cambió es a dónde llaman sus
 herramientas.
 
@@ -37,7 +37,7 @@ verdad y ya escribe en la app. Es solo la etiqueta del panel de Vapi: el
 cliente nunca la oye. Si algún día se vuelve atrás, quítalo:
 
 ```bash
-node scripts/vapi-renombrar.js b82581ed-3c44-4eca-8629-643abdc26e86 "Lumos Automation Marta"
+node scripts/vapi-renombrar.js <assistant-id-marta> "Lumos Automation Marta"
 ```
 
 ## Cómo volver atrás
@@ -54,7 +54,7 @@ deshacer el cambio de Supabase, porque el respaldo solo cubre Vapi:
 
 ```sql
 update public.restaurantes
-   set vapi_assistant_id = 'e05a8f76-5afa-4daa-b1b0-0b1dd37025c0',
+   set vapi_assistant_id = '<assistant-id-nuestro>',
        vapi_guion_externo = false
  where slug = 'el-sazon-venezolano';
 ```
@@ -85,7 +85,7 @@ Comprobar si está activo: `/health` → `vapiToolsProtegido: true`.
 ## Cómo comprobar que sigue bien
 
 ```bash
-node scripts/vapi-ver-tools.js b82581ed-3c44-4eca-8629-643abdc26e86
+node scripts/vapi-ver-tools.js <assistant-id-marta>
 node scripts/test-dialecto-marta.js
 ```
 

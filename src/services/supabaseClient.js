@@ -55,12 +55,13 @@ function config() {
 
 function cabeceras(extra = {}) {
   const { key } = config();
-  return {
-    apikey: key,
-    Authorization: `Bearer ${key}`,
-    "Content-Type": "application/json",
-    ...extra,
-  };
+  // Las claves nuevas de Supabase (sb_secret_...) no son JWT y van solo en
+  // `apikey`: mandarlas también como Bearer hace que se intenten validar como
+  // JWT. La service_role antigua (un JWT) sigue yendo en las dos cabeceras.
+  // Así se puede rotar a una clave nueva sin tocar código.
+  const base = { apikey: key, "Content-Type": "application/json" };
+  if (!key.startsWith("sb_")) base.Authorization = `Bearer ${key}`;
+  return { ...base, ...extra };
 }
 
 /**

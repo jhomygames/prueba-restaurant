@@ -29,7 +29,7 @@ async function claveDe(slug) {
 
   const res = await fetch(
     `${url}/rest/v1/restaurantes?slug=eq.${encodeURIComponent(slug)}&select=vapi_api_key_enc`,
-    { headers: { apikey: key, Authorization: `Bearer ${key}` } }
+    { headers: { apikey: key, ...(key.startsWith("sb_") ? {} : { Authorization: `Bearer ${key}` }) } }
   );
   const filas = await res.json();
   const enc = filas[0]?.vapi_api_key_enc;

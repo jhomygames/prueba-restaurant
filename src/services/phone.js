@@ -2,7 +2,7 @@
  * Normalización de teléfonos.
  *
  * En los datos que venían de n8n, el MISMO cliente aparece con formatos
- * distintos: "+34624114533" y "624114533" generaron dos fichas separadas
+ * distintos: "+34600111222" y "600111222" generaron dos fichas separadas
  * (Antony Bracamonte y Prueba Fixed Mode comparten número). Como la ficha se
  * busca por el teléfono, cada variante partía el historial y las alergias del
  * cliente en dos, que es justo lo que la memoria de clientes debe evitar.
@@ -10,7 +10,7 @@
  * Dos operaciones deliberadamente separadas:
  *   normalize()  — con qué formato se GUARDA (E.164 cuando hay certeza)
  *   digitsKey()  — con qué se BUSCA (los 9 últimos dígitos, lo que hace que
- *                  "624114533" y "+34624114533" se reconozcan como el mismo)
+ *                  "600111222" y "+34600111222" se reconozcan como el mismo)
  *
  * Principio: si no hay certeza, NO se inventa. Un número "corregido" a mal es
  * peor que uno sin normalizar, porque llamar al cliente equivocado no se nota
@@ -48,8 +48,8 @@ function normalize(valor) {
 /**
  * Clave de búsqueda: los últimos 9 dígitos.
  *
- * Es lo que permite reconocer como la misma persona a "624114533" y
- * "+34624114533" sin tener que adivinar el país. Para números de menos de 9
+ * Es lo que permite reconocer como la misma persona a "600111222" y
+ * "+34600111222" sin tener que adivinar el país. Para números de menos de 9
  * dígitos devuelve lo que haya, y quien busque debe caer a comparación exacta
  * (con 4 dígitos, un sufijo coincidiría con demasiada gente).
  */
@@ -80,7 +80,7 @@ function esSospechoso(valor) {
   return true;
 }
 
-/** "+34624114533" -> "624 11 45 33" para leerlo en el panel. */
+/** "+34600111222" -> "600 11 12 22" para leerlo en el panel. */
 function formatoLegible(valor) {
   const d = soloDigitos(valor);
   const nacional = d.length === 11 && d.startsWith(PAIS_DEFECTO) ? d.slice(2) : d;

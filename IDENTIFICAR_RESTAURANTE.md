@@ -21,7 +21,7 @@ identificador del local:
 select public.resolver_restaurante(
   p_assistant_id   := 'e05a8f76-...',   -- llamadas de voz
   p_whatsapp_to    := 'whatsapp:+34...', -- mensajes de WhatsApp
-  p_telefono_local := '+34911676905'     -- respaldo
+  p_telefono_local := '+34910000000'     -- respaldo
 );
 -- devuelve: 'el-sazon-venezolano'
 ```
@@ -37,7 +37,7 @@ Prioridad, del dato más fiable al más tolerante:
 3. **Teléfono del local** — respaldo si el aviso llegara sin asistente.
 
 Los números se comparan por sus **últimos 9 dígitos**, porque cada proveedor los
-manda de una forma: `whatsapp:+34911676905`, `+34 911 67 69 05`, `911676905`.
+manda de una forma: `whatsapp:+34910000000`, `+34 910 00 00 00`, `910000000`.
 Comparar el texto tal cual fallaría con casi todos.
 
 **Si no reconoce nada devuelve NULL**, a propósito. Es mejor que n8n vea que no

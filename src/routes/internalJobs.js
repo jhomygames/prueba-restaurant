@@ -19,13 +19,18 @@ const reservations = require("../services/reservations");
 const customerMemory = require("../services/customerMemory");
 const registry = require("../services/registry");
 const connectors = require("../services/connectors");
+const { safeCompare } = require("../services/secretBox");
 
 const router = express.Router();
 
 function requireInternalSecret(req, res, next) {
   const expected = process.env.INTERNAL_JOBS_SECRET;
+  const previo = process.env.INTERNAL_JOBS_SECRET_PREVIO; // solo durante una rotación
   const provided = req.headers["x-internal-secret"];
-  if (!expected || provided !== expected) {
+  const valido =
+    Boolean(expected) &&
+    (safeCompare(provided, expected) || (Boolean(previo) && safeCompare(provided, previo)));
+  if (!valido) {
     return res.status(401).json({ error: "invalid_internal_secret" });
   }
   next();

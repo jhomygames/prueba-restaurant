@@ -54,7 +54,13 @@ async function resolveRestaurant(body) {
 function verifyVapiSecret(req) {
   const expected = process.env.VAPI_WEBHOOK_SECRET;
   if (!expected) return true;
-  return safeCompare(req.headers["x-vapi-secret"], expected);
+  const provided = req.headers["x-vapi-secret"];
+  if (safeCompare(provided, expected)) return true;
+  // Rotación sin cortes: mientras Vapi y n8n pasan al secreto nuevo, el
+  // anterior se sigue aceptando si está en VAPI_WEBHOOK_SECRET_PREVIO.
+  // Se borra esa variable en cuanto todos mandan el nuevo.
+  const previo = process.env.VAPI_WEBHOOK_SECRET_PREVIO;
+  return Boolean(previo) && safeCompare(provided, previo);
 }
 
 router.post("/vapi/tools", async (req, res) => {

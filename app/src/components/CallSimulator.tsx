@@ -48,10 +48,10 @@ const TOOL_LABELS: Record<string, string> = {
 // Personas de ejemplo para el cliente simulado. El agente real procesará la
 // reserva con sus herramientas; la persona solo da coherencia al rol-play.
 const PERSONAS: Persona[] = [
-  { name: 'Carlos Delgado', phone: '+34 682 741 928', pax: 4, dayPhrase: 'hoy', time: '21:00', allergy: 'ninguna', occasion: 'cena familiar' },
-  { name: 'Julia Vera', phone: '+34 699 188 277', pax: 2, dayPhrase: 'mañana', time: '14:00', allergy: 'ninguna', occasion: 'aniversario de bodas' },
-  { name: 'Silvia Olmedo', phone: '+34 611 987 654', pax: 6, dayPhrase: 'hoy', time: '20:30', allergy: 'gluten (celíaca)', occasion: 'cena entre amigos' },
-  { name: 'Marcos Ferrer', phone: '+34 645 220 913', pax: 3, dayPhrase: 'el viernes', time: '22:00', allergy: 'lácteos', occasion: 'cumpleaños' },
+  { name: 'Carlos Delgado', phone: '+34 600 000 101', pax: 4, dayPhrase: 'hoy', time: '21:00', allergy: 'ninguna', occasion: 'cena familiar' },
+  { name: 'Julia Vera', phone: '+34 600 000 102', pax: 2, dayPhrase: 'mañana', time: '14:00', allergy: 'ninguna', occasion: 'aniversario de bodas' },
+  { name: 'Silvia Olmedo', phone: '+34 600 000 103', pax: 6, dayPhrase: 'hoy', time: '20:30', allergy: 'gluten (celíaca)', occasion: 'cena entre amigos' },
+  { name: 'Marcos Ferrer', phone: '+34 600 000 104', pax: 3, dayPhrase: 'el viernes', time: '22:00', allergy: 'lácteos', occasion: 'cumpleaños' },
 ];
 
 function authHeaders(): Record<string, string> {
