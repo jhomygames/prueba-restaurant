@@ -212,8 +212,13 @@ console.log("\nWebhooks de Vapi");
   ok(/HERRAMIENTA_DESCONOCIDA/.test(a.datos.results[0].result), "herramienta inventada → rechazada");
   a = await vapi("/vapi/tools", { type: "tool-calls", call: { id: "c1" }, toolCallList: [{ id: "t3", name: "check_availability", arguments: "{no es json" }] });
   ok(/ARGUMENTOS_INVALIDOS/.test(a.datos.results[0].result), "argumentos que no son JSON → rechazados");
+  const gastadoAntes = (await api("/api/voz/estado")).datos.minutosGastados;
   a = await vapi("/vapi/eventos", { type: "end-of-call-report", durationSeconds: 95, call: { id: "c1" } });
   ok(a.datos.ok === true, "end-of-call-report → llamada cerrada");
+  const gastadoDespues = (await api("/api/voz/estado")).datos.minutosGastados;
+  ok([1, 2].includes(gastadoDespues - gastadoAntes), "los 95 s cuentan en el crédito total", { gastadoAntes, gastadoDespues });
+  await vapi("/vapi/eventos", { type: "end-of-call-report", durationSeconds: 95, call: { id: "c1" } });
+  ok((await api("/api/voz/estado")).datos.minutosGastados === gastadoDespues, "informe final repetido → no se cuenta dos veces");
   a = await vapi("/vapi/tools", herr("c1"));
   ok(/LLAMADA_NO_AUTORIZADA/.test(a.datos.results[0].result), "herramientas tras colgar → no autorizada");
 }

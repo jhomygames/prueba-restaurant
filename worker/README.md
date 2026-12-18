@@ -46,12 +46,14 @@ limiting de Cloudflare).
 5. Las herramientas solo responden a llamadas que entraron con ticket.
 6. Con el `end-of-call-report` se apuntan los segundos reales.
 
-**Presupuesto**: `VOZ_MINUTOS_MES` (70 ≈ 9 $ a 0,10-0,15 $/min) se reparte por
-días: lo que queda del mes entre los días que quedan. Cada llamada en vuelo
-reserva `VOZ_SEGUNDOS_MAX` (180 s). Con 70 minutos salen unos 2-5 minutos al
-día, es decir, 1 o 2 llamadas diarias; el resto del tiempo la web enseña el
-vídeo o el simulador de texto. El tope real lo pone el crédito prepagado de
-Vapi sin recarga automática.
+**Presupuesto**: el crédito de Vapi son 8 $ prepagados sin recarga, así que el
+Worker lleva dos topes. `VOZ_MINUTOS_TOTAL` (50 min ≈ 5-6,5 $ a 0,10-0,13 $/min)
+es el total desde el despliegue y no se renueva: el contador vive en el Durable
+Object y sobrevive a la limpieza diaria. `VOZ_MINUTOS_DIA` (9 min, unas 3
+llamadas de 3 min) frena un pico. Cada llamada en vuelo reserva
+`VOZ_SEGUNDOS_MAX` (180 s). Cuando se agota cualquiera de los dos, `/api/voz/estado`
+dice `sin_presupuesto` y la web enseña el vídeo o el chat de texto. Si se
+recarga Vapi, basta con subir `VOZ_MINUTOS_TOTAL` y desplegar.
 
 El estado (cuotas, tickets, llamadas, topes por conversación) vive en un único
 Durable Object con SQLite (`src/guardian.js`), el único tipo que permite
@@ -86,9 +88,10 @@ van con `wrangler secret put` o en los paneles de cada servicio.
 
 1. **Cloudflare** (gratis): crear la cuenta si no existe. En `worker/`:
    `npm install` y `npx wrangler login`.
-2. **Supabase de demo** (gratis, proyecto nuevo, nunca el del Rincón):
-   crear el proyecto `cira-demo` (región UE). En *SQL Editor* ejecutar
-   `supabase/schema.sql` y después `supabase/seed-demo.sql`. Apuntar la
+2. **Supabase de demo** (gratis, proyecto propio de la demo):
+   el proyecto `cira` ya existe. Si aún no tiene tablas, en *SQL Editor*
+   ejecutar `supabase/schema.sql` y después `supabase/seed-demo.sql`
+   (restaurante ficticio Bomakafe). Apuntar la
    *Project URL* y la *secret key* (`sb_secret_…`, en *Settings → API Keys*).
 3. **Turnstile**: en el panel de Cloudflare, *Turnstile → Add widget*, modo
    *Managed*, hostnames: el dominio de Firebase (`<proyecto>.web.app` y

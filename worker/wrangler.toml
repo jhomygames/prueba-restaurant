@@ -30,8 +30,12 @@ DEMO_RESTAURANTE = "bomakafe"
 WORKER_URL = ""
 # Asistente de Vapi «Cira» (lo crea la fase 6). Vacío = la voz responde 503.
 VAPI_ASSISTANT_ID = "455daeca-8188-408c-8875-c5481b044094"  # asistente Cira (no es secreto)
-# Presupuesto de voz: minutos al mes (≈ 9 $ a 0,10-0,15 $/min) y reparto diario.
-VOZ_MINUTOS_MES = "70"
+# Presupuesto de voz. El crédito de Vapi es prepagado (8 $) y no se recarga:
+# 50 min ≈ 5-6,5 $ a 0,10-0,13 $/min, con margen para llamadas rechazadas y
+# redondeos. Es un total, no se renueva cada mes; si se recarga Vapi, se sube.
+VOZ_MINUTOS_TOTAL = "50"
+# Tope diario (3 llamadas de 3 min) para que un pico no gaste todo de golpe.
+VOZ_MINUTOS_DIA = "9"
 VOZ_LLAMADAS_SIMULTANEAS = "2"
 VOZ_LLAMADAS_IP_DIA = "3"
 # Duración máxima que se asume por llamada al reservar presupuesto (la impone
