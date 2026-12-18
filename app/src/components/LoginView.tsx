@@ -3,6 +3,7 @@ import { UtensilsCrossed, Mail, Lock, LogIn, AlertCircle } from 'lucide-react';
 import { motion } from 'motion/react';
 import * as api from '../api';
 import { Session } from '../api';
+import { DemoAcceso } from './DemoAcceso';
 
 interface LoginViewProps {
   onLogin: (session: Session) => void;
@@ -45,6 +46,11 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLogin }) => {
           <p className="text-xs text-brand-muted mt-1">Panel de reservas y recepción</p>
         </div>
 
+        {api.ES_DEMO ? (
+          <div className="bg-brand-surface border border-brand-outline rounded-2xl p-6 shadow-xl">
+            <DemoAcceso onLogin={onLogin} />
+          </div>
+        ) : (
         <form
           onSubmit={handleSubmit}
           className="bg-brand-surface border border-brand-outline rounded-2xl p-6 space-y-4 shadow-xl"
@@ -107,6 +113,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLogin }) => {
             pídele al administrador que te la restablezca.
           </p>
         </form>
+        )}
       </motion.div>
     </div>
   );

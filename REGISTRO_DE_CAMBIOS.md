@@ -11,6 +11,74 @@ valor del registro está en poder mirar atrás y entender por qué algo es como 
 
 ---
 
+## Sesión 2026-12-18 · Backend de demo en Cloudflare Workers (fase 5, sin desplegar)
+
+Objetivo: preparar el backend de la demo pública en Cloudflare Workers Free contra
+un Supabase Free solo de demo, listo para que el dueño lo despliegue el sábado.
+No se ha creado ninguna cuenta ni desplegado nada.
+
+### Qué se construyó (carpeta `worker/`)
+
+- **Un Worker sin Express** que reutiliza los módulos de `src/services`
+  (reservas, horario, fechas habladas, `agente.js`) y los de `agente-cira/`
+  (validación, topes, prompt). Se descartó correr Express dentro del Worker: el
+  router propio es pequeño, no depende de compatibilidades de middleware y la
+  API del panel mantiene exactamente las rutas y formas de `staffApi.js`.
+- **CORS con lista cerrada** (`ALLOWED_ORIGINS`): sin origen de la lista no hay
+  API, ni siquiera para scripts sin `Origin`. Nunca `*`, nunca cookies.
+- **«Entrar como demo»**: Turnstile → sesión firmada por el Worker (2 h) en la
+  cabecera Authorization. El login con contraseña responde 410 en la demo.
+- **Voz con ticket de un solo uso**: el Worker firma un JWT público de Vapi de 2
+  minutos limitado al origen y al asistente Cira, con `allowTransientAssistant:
+  false` (el navegador no puede cambiar prompt, voz ni duración), más un ticket
+  que el navegador pasa en `variableValues`. El ticket se gasta cuando Vapi
+  avisa de que la llamada empieza; si falta, caduca o se reutiliza, se cuelga
+  por la `controlUrl`. Las herramientas solo atienden llamadas con ticket.
+- **Cuotas y presupuesto** en un Durable Object con SQLite (el único tipo de
+  Workers Free): sesiones por IP, 3 llamadas/día por IP, 2 simultáneas, minutos
+  del mes repartidos por días, turnos del simulador por IP y diarios, escrituras
+  del panel por sesión y los topes por conversación de `agente-cira/limites.js`.
+  La memoria del Worker no sirve para esto: cada instancia tiene la suya.
+- **Anti-inyección en el servidor**: el conocimiento del local nunca llega por
+  `variableValues` (lo controla el navegador). El Worker reescribe el prompt del
+  asistente en Vapi tras el reinicio nocturno y 30 s después de la última
+  edición de carta, horario o información del local.
+- **Simulador de texto** `POST /api/sim/turno` con Claude Haiku 5.5 y el mismo
+  ejecutor validado que la voz; el navegador solo manda texto, nunca resultados
+  de herramientas.
+- **Reinicio nocturno** con Cron Trigger: `demo_reiniciar()` de la fase 3.
+- **Panel**: `vite.config.ts` con base configurable (`/cira/`), `api.ts` con
+  `VITE_API_BASE`, token en `cira:token` y `DemoAcceso.tsx` (botón con Turnstile).
+
+### Fallos encontrados por el camino
+
+- El primer intento de crear un plato devolvía 500: el esquema exige los 14
+  alérgenos con su grafía exacta. Ahora el Worker normaliza («sesamo» →
+  «Sésamo») y rechaza con 400 lo que no sea de los 14; cualquier otro CHECK de
+  la base se traduce a 400/409 en vez de 500.
+- `info_local` usa `pregunta`/`respuesta`, no título/contenido como se supuso al
+  principio; corregido contra el esquema real.
+- Con los 70 minutos reales, el reparto diario deja una sola llamada en vuelo:
+  las pruebas de concurrencia suben el presupuesto en `.dev.vars`.
+
+### Verificado
+
+`worker/test/local.mjs` contra `wrangler dev` con PostgreSQL 16 + PostgREST
+12.2.3 locales cargados con `supabase/schema.sql` y `seed-demo.sql`, y un
+Turnstile falso: 77/77 comprobaciones (CORS, sesión, API del panel, solapes,
+recortes de entrada, JWT de Vapi y su firma, ticket consumido/reutilizado/
+ausente, herramientas con topes, grupo grande a la bandeja, cuotas y cron).
+El panel compila con `--mode demo` bajo `/cira/`. **No verificado**: llamada
+real de Vapi, colgado por `controlUrl`, PATCH del asistente, Turnstile real y
+simulador con Claude (no hay red hacia esos servicios desde aquí).
+
+### Estado
+
+Rama `claude/project-thread-lwa87b`, apilada sobre las fases 3 y 6. Sin
+desplegar: los pasos del dueño están en `worker/README.md`.
+
+---
+
 ## Sesión 2026-12-18 · Agente Cira en Vapi (fase 6, sin crear el asistente)
 
 Objetivo: dejar el agente de voz de la demo versionado en el repo, listo para que el dueño lo
