@@ -17,8 +17,7 @@ const escribir = require("./repo/escribir");
 const lectura = require("./repo/reservas");
 const fecha = require("./fechaHablada");
 const horario = require("./horario");
-const notificaciones = require("./notificaciones");
-const { notifyStaff } = require("./transferToHuman");
+const avisos = require("./avisos");
 
 // Por encima de esto, la reserva deja de ser una mesa y pasa a ser un evento:
 // hay que hablar de menú cerrado, anticipo y montaje de sala.
@@ -109,15 +108,20 @@ async function createReservation(local, args, contexto) {
     // Un grupo grande no es un error: es una llamada que debe atender una
     // persona. Se avisa al equipo en el momento.
     if (g.grupoGrande) {
-      await notifyStaff({
+      await avisos.avisarEncargado(local, {
         reason: `Grupo de ${args.party_size} personas para el ${f.fecha}`,
         customer_phone: args.customer_phone || contexto.customer_phone,
         channel: contexto.channel,
-        restaurant: local,
-      }).catch((err) => console.error("[agente] no se pudo avisar al equipo:", err.message));
+      });
     }
     return { created: false, ...g };
   }
+
+  // El esquema de herramientas (config/tools.js) lo llama `lopd_accepted`;
+  // `lopd` es el nombre que usa el traductor de Marta. Se aceptan los dos: antes
+  // solo se leía `lopd`, y toda reserva hecha con el esquema propio quedaba sin
+  // consentimiento y sin aviso de confirmación.
+  const lopd = args.lopd_accepted === true || args.lopd === true;
 
   const r = await escribir.crearReserva(local.ctx, {
     fecha: f.fecha,
@@ -127,7 +131,7 @@ async function createReservation(local, args, contexto) {
     telefono: args.customer_phone || contexto.customer_phone || "",
     notas: args.notes || "",
     canal: contexto.channel || "voz",
-    lopd: args.lopd === true,
+    lopd,
   });
 
   if (!r.creada) {
@@ -142,8 +146,10 @@ async function createReservation(local, args, contexto) {
     return { created: false, reason: r.motivo, reserva: r.reserva, mensaje: mensajes[r.motivo] || "No he podido cerrar la reserva." };
   }
 
-  // El aviso va después de tener la reserva guardada, y no puede tumbarla.
-  notificaciones.reservaCreada(r.reserva, { lopd: args.lopd === true }).catch(() => {});
+  // El aviso va después de tener la reserva guardada y no puede tumbarla
+  // (avisos.js nunca lanza). Se espera a propósito: en un Worker, una promesa
+  // suelta puede cortarse al responder.
+  await avisos.reservaCreada(local, r.reserva, { lopd });
 
   return {
     created: true,
@@ -193,7 +199,7 @@ async function modifyReservation(local, args, contexto) {
     return { modified: false, reason: r.motivo, mensaje: mensajes[r.motivo] || "No he podido cambiar la reserva." };
   }
 
-  notificaciones.reservaModificada(r.antes, r.reserva).catch(() => {});
+  await avisos.reservaModificada(local, r.antes, r.reserva);
 
   const hablada = fecha.enVozAlta(r.reserva.date, { zona: local.zonaHoraria });
   return {
@@ -220,7 +226,7 @@ async function cancelReservation(local, args, contexto) {
     return { cancelled: false, reason: r.motivo, mensaje: mensajes[r.motivo] || "No he podido anularla." };
   }
 
-  notificaciones.reservaCancelada(r.reserva).catch(() => {});
+  await avisos.reservaCancelada(local, r.reserva);
 
   return {
     cancelled: true,
@@ -333,11 +339,10 @@ async function ejecutar(nombre, args = {}, contexto = {}) {
     case "get_menu_info":       return getMenuInfo(local, args);
     case "get_customer_memory": return getCustomerMemory(local, args, contexto);
     case "transfer_to_human":
-      return notifyStaff({
+      return avisos.avisarEncargado(local, {
         reason: args.reason,
         customer_phone: args.customer_phone || contexto.customer_phone,
         channel: args.channel || contexto.channel,
-        restaurant: local,
       });
     default:
       return { error: `Herramienta desconocida: ${nombre}` };

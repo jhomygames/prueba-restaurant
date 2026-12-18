@@ -123,8 +123,9 @@ que salir; si falla, el guion se ha vuelto demasiado desconfiado.
 
 - **Organización**: la de la cuenta del dueño para Cira (org `dd33d558-…`), con 8 $ de crédito
   prepagado. Cira se crea y se gestiona solo ahí; nada de la organización de Marta.
-- **Asistente creado**: «Cira · demo Bomakafe» (renombrado de Casa Olmo el 18-12, con guion, primer mensaje y keyterms de Deepgram ya aplicados), id `455daeca-8188-408c-8875-c5481b044094`, con
-  el guion y el conocimiento de Bomakafe, Claude Haiku 5.5 sin razonamiento, Deepgram Nova-3 en
+- **Asistente creado**: «Cira · demo Bomakafe», id `455daeca-8188-408c-8875-c5481b044094`
+  (creado como «Casa Olmo»; nombre, primer mensaje, guion, conocimiento de Bomakafe y keyterms de
+  Deepgram ya aplicados el 18-12). Usa Claude Haiku 5.5 sin razonamiento, Deepgram Nova-3 en
   español y la voz «sarah» de ElevenLabs Flash v2.5.
 - **Tomado de María** («Recepcionista Restaurante (sandbox)», misma organización): la voz «sarah»,
   `optimizeStreamingLatency: 3` y los tiempos de fin de turno por puntuación (0,3 s), sin

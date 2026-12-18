@@ -3,7 +3,6 @@ node_modules/
 *.log
 app/dist/
 app/node_modules/
-app/package-lock.json
 CREDENCIALES_INICIALES.txt
 
 # Configuracion volcada de la cuenta de Vapi (no es del proyecto)
@@ -12,3 +11,5 @@ respaldos-vapi/
 # Copias de datos de produccion
 respaldos/
 scripts/test-inyeccion/resultados/
+app/capturas/
+escaparate/salida/

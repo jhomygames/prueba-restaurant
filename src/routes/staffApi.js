@@ -417,6 +417,16 @@ router.patch("/api/reservations/:id", manejar(async (req, res) => {
     // El turno se recalcula con la hora definitiva, no con la que traía.
     cambios.turno = apertura.turno || (await horario.turnoDe(ctxDe(req), fecha, hora));
 
+    // «Mesa 4 + Mesa 4» no es una fusión. Antes ninguna rama lo cubría: la
+    // secundaria antigua se conservaba y la principal pasaba a ser esa misma
+    // mesa, así que la reserva acababa ocupando una sola mesa contada dos veces.
+    if (mesaId && mesaIdSecundaria && String(mesaIdSecundaria) === String(mesaId)) {
+      return res.status(409).json({
+        error: "misma_mesa",
+        mensaje: "La mesa principal y la que se une no pueden ser la misma.",
+      });
+    }
+
     if (mesaId) {
       const { libre, choca } = await escribir.mesaLibre(ctxDe(req), {
         fecha, hora, duracion, mesaId, excluirId: req.params.id,

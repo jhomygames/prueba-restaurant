@@ -1,87 +1,134 @@
-# Agente de restaurante por voz y WhatsApp
+# Cira · recepcionista de voz con IA para restaurantes
 
-> Proyecto personal de Jhomar Delgado (PMP Studio HQ). Agente conversacional que atiende llamadas y mensajes de WhatsApp de un restaurante: toma reservas, responde preguntas sobre la carta y los horarios, y deriva a una persona cuando hace falta.
+> Proyecto personal de Jhomar Delgado (PMP Studio HQ). Cira atiende a los clientes de un restaurante por voz y por chat: toma, cambia y anula reservas, responde sobre la carta, los alérgenos y los horarios, y pasa a una persona cuando hace falta. La reserva aparece al momento en el plano del panel del equipo.
 
-<!-- TODO: captura o GIF del panel / de una conversación de reserva -->
-<!-- ![Panel de reservas](docs/captura-panel.png) -->
+![Plano de mesas del panel de Cira](docs/capturas/fase4/light-03-plano.png)
 
-**Demo:** _pendiente de enlace público — ver «Estado del proyecto»._
+**Demo:** _enlace pendiente_ · **Vídeo (60-90 s):** _enlace pendiente_ · **Caso de estudio:** [docs/CASO-DE-ESTUDIO.md](docs/CASO-DE-ESTUDIO.md)
+
+La demo funciona sobre **Bomakafe**, un restaurante **ficticio**: carta, alérgenos, horarios, clientes y reservas inventados, que se reinician cada noche. Puedes llamar a Cira desde el navegador o escribirle, y ver la reserva aparecer en el plano.
 
 ## El problema que resuelve
 
-Un restaurante pequeño pierde reservas cuando el teléfono suena en hora punta y nadie puede atenderlo, y pierde tiempo respondiendo siempre las mismas preguntas (horario, carta, alérgenos, si hay mesa para ocho). Este agente atiende esos dos canales —llamada y WhatsApp— con la información real del local, guarda la reserva en la misma agenda que usa el equipo y solo pasa la conversación a una persona cuando el caso lo requiere.
+Un restaurante pequeño pierde reservas cuando el teléfono suena en hora punta y nadie puede atenderlo, y pierde tiempo respondiendo siempre las mismas preguntas (horario, carta, alérgenos, si hay mesa para ocho). Cira atiende esas conversaciones con la información real del local, guarda la reserva en la misma agenda que usa el equipo y solo pasa la conversación a una persona cuando el caso lo requiere.
+
+Lo que salió bien, lo que falló en llamadas reales y cómo se convirtió en esta demo está en el [caso de estudio](docs/CASO-DE-ESTUDIO.md).
 
 ## Qué hace
 
-- **Reservas por voz:** el cliente llama, el agente (Vapi) pregunta fecha, hora y comensales, comprueba disponibilidad y confirma la reserva.
-- **Reservas y preguntas por WhatsApp:** el mismo backend atiende mensajes vía Twilio WhatsApp Business API, con Claude (Anthropic) en un bucle de *tool-use* que consulta carta, horarios y disponibilidad antes de responder.
-- **Agenda con reglas reales de sala:** capacidad por mesa, unión de mesas cuando un grupo no cabe en una sola, tramos ocupados por cada mesa y rechazo explícito si el hueco supera la capacidad (nunca guardar en silencio una reserva imposible).
-- **Panel de gestión:** aplicación web (carpeta `app/`) para ver y editar reservas, mesas y configuración del local, con sesiones firmadas (JWT).
-- **Multi-restaurante:** un registro central con cada local y sus credenciales propias de Twilio/Vapi guardadas cifradas desde el panel; si un local no pone las suyas, se usan unas credenciales centrales de *fallback* (útil en sandbox).
-- **Derivación a humano:** transferencia al número de staff por WhatsApp cuando el agente no puede resolver el caso.
-- **Simulador de llamadas:** herramienta interna para probar el comportamiento del agente sin hacer llamadas reales.
+- **Llamada de voz desde el navegador** (Vapi Web SDK): fecha, hora y comensales, disponibilidad real, alergias, confirmación y código de reserva. Antes de abrir el micrófono, un aviso de privacidad y una casilla de consentimiento.
+- **Chat de texto** con la misma Cira y el mismo código de herramientas: el visitante hace de cliente.
+- **Agenda con reglas reales de sala**: tramos ocupados por mesa, silla extra cuando un grupo desborda por poco, unión de mesas desde el panel, horario por turnos, grupos de 10 o más derivados a una persona.
+- **Carta con los 14 alérgenos** editable desde el panel; Cira nunca afirma que un plato es apto si el dato no lo dice.
+- **Avisos simulados**: confirmaciones, cambios, anulaciones y avisos al encargado van a una bandeja en lugar de enviarse por WhatsApp o SMS.
+- **Panel del equipo** (`app/`): plano, agenda, carta, clientes y configuración, en modo claro y oscuro.
+
+<p>
+  <img src="docs/capturas/fase7/aviso-llamada.png" alt="Aviso de privacidad antes de la llamada" width="49%" />
+  <img src="docs/capturas/fase7/chat-texto.png" alt="Chat de texto con Cira" width="49%" />
+</p>
+
+## Arquitectura de la demo
+
+```
+Navegador (web del autor, ruta /cira)
+   ├─ Panel de Cira (estático) ─────────────── Firebase Hosting
+   ├─ Turnstile (anti-bots) ────────────────── Cloudflare
+   ├─ API del panel, tokens de voz, ────────── Cloudflare Workers Free ──► Supabase Free (solo demo)
+   │  herramientas, cuotas, reinicio nocturno
+   ├─ Llamada de voz ──► Vapi (Cira · Claude Haiku 5.5) ──► herramientas en el Worker
+   └─ Chat de texto ───► Claude Haiku 5.5 vía Worker
+```
+
+| Pieza | Dónde vive en el repo |
+|---|---|
+| Motor de reservas (disponibilidad, alta, cambio, anulación, reglas de sala) | `src/services/agente.js`, `src/services/repo/` |
+| Agente Cira: guion, herramientas, validación, topes, configuración de Vapi | `agente-cira/` |
+| Backend de la demo (Cloudflare Worker) | `worker/` |
+| Panel | `app/` |
+| Esquema y datos ficticios | `supabase/` |
+| Servidor Express para desarrollo local | `src/server.js` |
+| Paquete para la web en Firebase | `escaparate/` |
+
+## Seguridad y coste
+
+La demo es pública, así que está pensada para que nadie pueda gastar de más ni manipular a Cira:
+
+- **Tope de gasto en el proveedor**: crédito prepagado de Vapi sin recarga automática (≈ 10 $/mes en total). Al agotarse, la página enseña el vídeo grabado.
+- **Cuotas en el servidor**: 3 llamadas al día por IP, 2 a la vez, minutos repartidos por días; límites de turnos de texto por hora y por día.
+- **Voz atada al servidor**: JWT de Vapi de 2 minutos, válido solo para Cira y ese origen, sin overrides; ticket de un solo uso, y sin ticket el Worker cuelga.
+- **«El modelo propone, el servidor decide»**: cada argumento de herramienta se valida (fechas, grupo, longitud de notas) y hay topes por conversación.
+- **Prompt injection**: batería de 29 ataques repetibles en `scripts/test-inyeccion/` (sin red, con el modelo real o contra la demo desplegada).
+- **CORS con lista cerrada**, token en `Authorization` (sin cookies), Turnstile en cada acción que gasta, CSP estricta en `/cira`.
+- **Datos**: RLS activada en todas las tablas y solo la clave de servicio accede; el restaurante sale siempre de la sesión, nunca del cuerpo de la petición.
+
+Coste fijo: **0 $** (Firebase Hosting, Workers y Supabase en sus planes gratuitos).
 
 ## Stack
 
 | Capa | Tecnología |
 |---|---|
-| Backend | Node.js ≥ 20, Express 4 (`src/server.js`, rutas en `src/routes/`, lógica en `src/services/`) |
-| Voz | Vapi (assistant + webhooks + tools contra este backend) |
-| WhatsApp | Twilio WhatsApp Business API |
-| IA | Claude (Anthropic SDK) con *tool-use* para WhatsApp y el simulador |
-| Datos | Supabase (base principal de reservas); Airtable como registro histórico / esquema documentado en `AIRTABLE_SCHEMA.md` |
-| Panel | Vite + TypeScript (`app/`) |
-| Seguridad | JWT para sesiones del panel, bcrypt para contraseñas, cifrado de secretos por restaurante, secreto compartido para endpoints internos |
+| Backend de la demo | Cloudflare Workers + Durable Object con SQLite (cuotas y tickets) |
+| Backend local | Node.js ≥ 20, Express 4 |
+| Datos | Supabase (PostgreSQL), esquema versionado en `supabase/schema.sql` |
+| Voz | Vapi (Deepgram para transcribir, ElevenLabs para la voz, Daily para el audio) |
+| IA | Claude Haiku 5.5 (Anthropic) |
+| Panel | React 19 + Vite + Tailwind 4 |
 
 ## Cómo correrlo en local
 
-Requisitos: Node.js ≥ 20 (ver `.nvmrc`) y cuentas/claves de Anthropic, Twilio, Vapi y Supabase (ver variables abajo).
+Requisitos: Node.js ≥ 20 y una base PostgreSQL con API REST de Supabase (un proyecto de Supabase **solo de demo**, o PostgreSQL + PostgREST en local, ver `supabase/README.md`).
 
 ```bash
-git clone https://github.com/jhomygames/prueba-restaurant.git
-cd prueba-restaurant
 npm install
-cp .env.example .env   # rellena tus claves; el .env nunca se sube a GitHub
-npm run dev            # backend con recarga automática (node --watch)
-# o, sin recarga:
-npm start
+cp .env.example .env          # SUPABASE_URL, SUPABASE_SERVICE_KEY, AUTH_JWT_SECRET, ANTHROPIC_API_KEY
+
+# Base de datos: esquema + restaurante ficticio
+psql "$DATABASE_URL" -f supabase/schema.sql
+psql "$DATABASE_URL" -f supabase/seed-demo.sql      # define y ejecuta demo_reiniciar()
+
+npm run build                 # compila el panel en app/dist
+npm start                     # http://localhost:3000  ·  demo@cira.example / cira-demo
 ```
 
-El servidor escucha en el puerto de `PORT` (3000 por defecto). El panel web vive en `app/`:
+Para el backend de la demo (Worker) en local, con Postgres + PostgREST y un Turnstile falso: [`worker/README.md`](worker/README.md).
+
+### Pruebas
 
 ```bash
-cd app
-npm install
-npm run dev
+npm test                                   # sin red: fechas habladas
+node scripts/test-cira.mjs                 # sin red: validación, conocimiento, Vapi, latencia
+node scripts/test-inyeccion/run.mjs        # sin red: batería de prompt injection (modo servidor)
+cd app && npx tsc --noEmit                 # tipos del panel
+
+# Con base (restaurante `pruebas`, supabase/seed-pruebas.sql)
+npm run test:db
+PORT=3111 npm start &                      # y TEST_EMAIL / TEST_PASSWORD del restaurante `pruebas`
+npm run test:api
 ```
 
-> Para que Vapi y Twilio puedan llamar a este backend necesitas una URL pública (`PUBLIC_BASE_URL`): en local, un túnel (p. ej. ngrok); en despliegue, la URL del servicio (Railway/Render).
+La integración continua (`.github/workflows/ci.yml`) pasa las pruebas sin red, compila el panel y comprueba que el Worker empaqueta.
 
 ## Variables de entorno
 
-Plantilla completa y comentada en [`.env.example`](.env.example). Sin valores, son estas:
+Plantilla comentada en [`.env.example`](.env.example) (servidor local), [`app/.env.demo.example`](app/.env.demo.example) (panel de la demo) y `worker/.dev.vars.example` (Worker).
 
 | Variable | Para qué |
 |---|---|
-| `PORT` | Puerto del servidor |
-| `INTERNAL_JOBS_SECRET` | Secreto compartido que protege los endpoints `/internal/*` |
-| `ANTHROPIC_API_KEY` | Claude: bucle de tool-use de WhatsApp y simulador de llamadas |
-| `REGISTRO_BASE_ID` | Base central del registro multi-restaurante |
-| `AUTH_JWT_SECRET` | Firma de las sesiones del panel (JWT) |
-| `TENANT_SECRETS_KEY` | Cifrado de las credenciales que cada restaurante guarda desde el panel |
-| `AIRTABLE_API_KEY`, `AIRTABLE_WORKSPACE_ID` | Airtable (registro / alta de locales) |
-| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_WHATSAPP_FROM` | Credenciales centrales de Twilio WhatsApp (fallback) |
-| `STAFF_WHATSAPP_NUMBER` | Número de staff para la derivación a humano |
-| `VAPI_PRIVATE_API_KEY`, `VAPI_WEBHOOK_SECRET` | Vapi (voz) |
-| `PUBLIC_BASE_URL` | URL pública del backend, para tools de Vapi y webhook de WhatsApp |
-| `GOOGLE_REVIEW_URL` | Enlace de reseña de Google por defecto |
-| `SUPABASE_URL`, `SUPABASE_SERVICE_KEY` | Base de datos principal (clave de servicio; nunca la pública) |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_KEY` | Base de datos (clave de servicio; nunca la pública) |
+| `AUTH_JWT_SECRET` | Firma de las sesiones del panel |
+| `ANTHROPIC_API_KEY`, `CIRA_MODEL` | Chat de texto con Cira |
+| `VAPI_WEBHOOK_SECRET`, `VAPI_PRIVATE_API_KEY` | Voz: secreto de las herramientas y gestión del asistente |
+| `TENANT_SECRETS_KEY` | Cifrado de la clave de Vapi guardada desde el panel |
+| `PUBLIC_BASE_URL` | URL pública del backend, para las herramientas de Vapi |
 
-## Estado del proyecto
+## Documentación
 
-Proyecto personal, en desarrollo activo. Funciona en local y ha sido probado con conversaciones y reservas de prueba; **no está desplegado para un cliente ni atiende un restaurante real en producción**. La siguiente fase es publicar una demo con datos ficticios para poder probarlo desde el navegador.
-
-Documentación interna del repo: `CLAUDE.md` (estado y decisiones), `AIRTABLE_SCHEMA.md`, `IDENTIFICAR_RESTAURANTE.md` y los planes `PLAN_AGENDA_Y_HORARIOS.md` / `PLAN_SUPABASE_PRINCIPAL.md`.
+- [`docs/CASO-DE-ESTUDIO.md`](docs/CASO-DE-ESTUDIO.md): de las primeras llamadas reales a la demo pública.
+- [`docs/CIRA-AGENTE.md`](docs/CIRA-AGENTE.md): diseño del agente, latencia y defensa contra inyección.
+- [`docs/VIDEO-GUION.md`](docs/VIDEO-GUION.md): guion del vídeo de la demo.
+- [`worker/README.md`](worker/README.md): backend de la demo, cuotas y voz.
+- [`escaparate/README.md`](escaparate/README.md): cómo se publica dentro de una web en Firebase Hosting.
 
 ## Autor
 

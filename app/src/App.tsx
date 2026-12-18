@@ -9,13 +9,15 @@ import { CalendarView } from './components/CalendarView';
 import { ReservationModal } from './components/ReservationModal';
 import { NotificationCenter } from './components/NotificationCenter';
 import { CallSimulator } from './components/CallSimulator';
+import { LlamadaWeb } from './components/LlamadaWeb';
 import { MenuView } from './components/MenuView';
 import { CustomersView } from './components/CustomersView';
 import { SettingsView } from './components/SettingsView';
 import { LoginView } from './components/LoginView';
 import { AgendaDelDia } from './components/AgendaDelDia';
+import { CiraWordmark, Aviso } from './components/CiraMarca';
 import { 
-  UtensilsCrossed, 
+  WifiOff,
   Layers, 
   Calendar, 
   Bell, 
@@ -35,7 +37,9 @@ import {
   Settings as SettingsIcon,
   LogOut,
   Edit3,
-  Trash2
+  Trash2,
+  Mic,
+  MessageSquare
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
@@ -46,7 +50,7 @@ const POLL_INTERVAL_MS = 20000;
 const Panel: React.FC<{ session: Session; onLogout: () => void; theme: 'dark' | 'light'; onThemeChange: (t: 'dark' | 'light') => void }> = ({ session, onLogout, theme, onThemeChange }) => {
   // Claves de localStorage namespaceadas por local: dos restaurantes en el
   // mismo navegador no deben pisarse la decoración ni los ajustes.
-  const ns = (k: string) => `dinecontrol_${session.restaurant.slug}_${k}`;
+  const ns = (k: string) => `cira:${session.restaurant.slug}:${k}`;
   // --- Estado remoto: Airtable es la única base de datos ---
   const [tables, setTables] = useState<Table[]>([]);
   const [reservations, setReservations] = useState<Reservation[]>([]);
@@ -128,6 +132,7 @@ const Panel: React.FC<{ session: Session; onLogout: () => void; theme: 'dark' | 
   const [editingReservation, setEditingReservation] = useState<Reservation | null>(null);
   const [isBookingModalOpen, setIsBookingModalOpen] = useState<boolean>(false);
   const [isCallOpen, setIsCallOpen] = useState<boolean>(false);
+  const [isVozOpen, setIsVozOpen] = useState<boolean>(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState<boolean>(false);
   const [isConfigDropdownOpen, setIsConfigDropdownOpen] = useState<boolean>(false);
 
@@ -353,6 +358,9 @@ const Panel: React.FC<{ session: Session; onLogout: () => void; theme: 'dark' | 
     setTables(prevTables => {
       let changed = false;
       const updated = prevTables.map(t => {
+        // Una mesa fuera de servicio lo sigue estando aunque tenga reservas:
+        // antes este efecto la devolvía a «libre» y el plano dejaba de avisar.
+        if (t.status === 'out_of_service') return t;
         // Find if this table has an active reservation for the selected date
         const activeRes = reservations.find(
           r => ocupaMesa(r, t.id) && r.date === selectedDate && r.status !== 'completed' && r.status !== 'cancelled'
@@ -920,17 +928,33 @@ const Panel: React.FC<{ session: Session; onLogout: () => void; theme: 'dark' | 
 
       {/* Main Top Navigation Bar */}
       <header className="border-b border-brand-outline bg-brand-surface-low/80 backdrop-blur sticky top-0 z-40 px-6 py-3 flex flex-col md:flex-row gap-3 md:gap-0 items-center justify-between">
-        <div className="flex items-center gap-2">
-          <div className="w-9 h-9 bg-brand-primary text-brand-surface rounded-xl flex items-center justify-center font-bold font-sans shadow-lg shadow-brand-primary/20">
-            <UtensilsCrossed className="w-5 h-5" />
-          </div>
-          <div>
-            <h1 className="font-sans font-bold text-lg leading-none text-brand-text tracking-tight flex items-center gap-1.5">
+        <div className="flex items-center gap-3">
+          <CiraWordmark tamano="md" />
+          <div className="w-px h-8 bg-brand-outline" aria-hidden="true" />
+          <div className="min-w-0">
+            <h1 className="font-display text-xl leading-none text-brand-text tracking-wide truncate">
               {restaurantName}
             </h1>
-            <p className="text-[10px] text-brand-muted leading-none mt-1">
-              DineControl AI · {session.user.email}
+            <p className="text-[11px] text-brand-muted leading-none mt-1 truncate">
+              {session.user.email}
             </p>
+          </div>
+          {/* Probar a Cira: voz (solo en la demo pública) y texto */}
+          <div className="flex items-center gap-2 ml-2">
+            {api.ES_DEMO && (
+              <button
+                onClick={() => setIsVozOpen(true)}
+                className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-brand-primary text-brand-surface text-xs font-bold hover:bg-brand-primary/90 cursor-pointer"
+              >
+                <Mic className="w-4 h-4" aria-hidden="true" /> Llamar a Cira
+              </button>
+            )}
+            <button
+              onClick={() => setIsCallOpen(true)}
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-brand-outline text-brand-text text-xs hover:bg-brand-surface-high cursor-pointer"
+            >
+              <MessageSquare className="w-4 h-4" aria-hidden="true" /> Escribir a Cira
+            </button>
           </div>
         </div>
 
@@ -942,11 +966,22 @@ const Panel: React.FC<{ session: Session; onLogout: () => void; theme: 'dark' | 
             <span className="font-mono font-bold text-brand-text tracking-wider text-[13px] tabular-nums">
               {currentTime.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
             </span>
-            {/* Estado de sincronización con Airtable */}
-            <span
-              className={`w-2 h-2 rounded-full ${apiError ? 'bg-red-500' : isLoaded ? 'bg-emerald-400' : 'bg-yellow-400 animate-pulse'}`}
-              title={apiError ? `Sin conexión con Airtable: ${apiError}` : isLoaded ? 'Sincronizado con Airtable' : 'Conectando con Airtable...'}
-            />
+            {/* Estado de sincronización con el servidor. Sin conexión se dice
+                con icono y texto, no solo con un punto rojo. */}
+            {apiError ? (
+              <span
+                role="alert"
+                className="flex items-center gap-1 text-[10px] font-semibold text-brand-danger"
+                title={`Sin conexión con el servidor: ${apiError}`}
+              >
+                <WifiOff className="w-3.5 h-3.5" aria-hidden="true" /> Sin conexión
+              </span>
+            ) : (
+              <span
+                className={`w-2 h-2 rounded-full ${isLoaded ? 'bg-brand-success' : 'bg-brand-tertiary animate-pulse'}`}
+                title={isLoaded ? 'Sincronizado con el servidor' : 'Conectando con el servidor…'}
+              />
+            )}
           </div>
 
           {/* Date Control (Input selector + labels) */}
@@ -993,7 +1028,7 @@ const Panel: React.FC<{ session: Session; onLogout: () => void; theme: 'dark' | 
                   className={`px-2 py-0.5 rounded-md text-[9px] font-mono font-bold transition-colors cursor-pointer ${
                     selectedShift === t
                       ? 'bg-brand-primary/20 text-brand-primary'
-                      : 'text-zinc-500 hover:text-zinc-300'
+                      : 'text-brand-muted hover:text-brand-text'
                   }`}
                   title={`Ver el plano de: ${ETIQUETA_TURNO[t]}`}
                 >
@@ -1022,11 +1057,11 @@ const Panel: React.FC<{ session: Session; onLogout: () => void; theme: 'dark' | 
         </div>
 
         {/* Navigation Selector */}
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
           <div className="flex bg-brand-surface border border-brand-outline rounded-lg p-1 text-xs">
             <button
               onClick={() => setActiveTab('floor')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md font-medium cursor-pointer transition-colors ${
+              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-md font-medium whitespace-nowrap cursor-pointer transition-colors ${
                 activeTab === 'floor'
                   ? 'bg-brand-primary text-brand-surface font-bold shadow'
                   : 'text-brand-muted hover:text-brand-text'
@@ -1037,7 +1072,7 @@ const Panel: React.FC<{ session: Session; onLogout: () => void; theme: 'dark' | 
             </button>
             <button
               onClick={() => setActiveTab('calendar')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md font-medium cursor-pointer transition-colors ${
+              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-md font-medium whitespace-nowrap cursor-pointer transition-colors ${
                 activeTab === 'calendar'
                   ? 'bg-brand-primary text-brand-surface font-bold shadow'
                   : 'text-brand-muted hover:text-brand-text'
@@ -1048,7 +1083,7 @@ const Panel: React.FC<{ session: Session; onLogout: () => void; theme: 'dark' | 
             </button>
             <button
               onClick={() => setActiveTab('menu')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md font-medium cursor-pointer transition-colors ${
+              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-md font-medium whitespace-nowrap cursor-pointer transition-colors ${
                 activeTab === 'menu'
                   ? 'bg-brand-primary text-brand-surface font-bold shadow'
                   : 'text-brand-muted hover:text-brand-text'
@@ -1059,7 +1094,7 @@ const Panel: React.FC<{ session: Session; onLogout: () => void; theme: 'dark' | 
             </button>
             <button
               onClick={() => setActiveTab('customers')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md font-medium cursor-pointer transition-colors ${
+              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-md font-medium whitespace-nowrap cursor-pointer transition-colors ${
                 activeTab === 'customers'
                   ? 'bg-brand-primary text-brand-surface font-bold shadow'
                   : 'text-brand-muted hover:text-brand-text'
@@ -1070,7 +1105,7 @@ const Panel: React.FC<{ session: Session; onLogout: () => void; theme: 'dark' | 
             </button>
             <button
               onClick={() => setActiveTab('settings')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md font-medium cursor-pointer transition-colors ${
+              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-md font-medium whitespace-nowrap cursor-pointer transition-colors ${
                 activeTab === 'settings'
                   ? 'bg-brand-primary text-brand-surface font-bold shadow'
                   : 'text-brand-muted hover:text-brand-text'
@@ -1141,7 +1176,7 @@ const Panel: React.FC<{ session: Session; onLogout: () => void; theme: 'dark' | 
                   className="absolute right-0 top-12 z-50 w-80 bg-brand-surface border border-brand-outline rounded-2xl p-4 shadow-2xl space-y-4 text-left"
                 >
                   <div className="border-b border-brand-outline pb-2">
-                    <h3 className="font-sans font-bold text-xs text-brand-text uppercase tracking-wider flex items-center gap-1.5">
+                    <h3 className="font-display leading-none text-lg text-brand-text uppercase tracking-[0.1em] flex items-center gap-1.5">
                       <SlidersHorizontal className="w-4 h-4 text-brand-primary" />
                       Configuración y Simuladores
                     </h3>
@@ -1218,7 +1253,7 @@ const Panel: React.FC<{ session: Session; onLogout: () => void; theme: 'dark' | 
                               <button
                                 onClick={() => handleDeleteFloor(f)}
                                 title="Borrar (las mesas pasan a otra planta)"
-                                className="p-1 text-brand-muted hover:text-red-400 cursor-pointer"
+                                className="p-1 text-brand-muted hover:text-brand-danger cursor-pointer"
                               >
                                 <Trash2 className="w-3 h-3" />
                               </button>
@@ -1299,7 +1334,7 @@ const Panel: React.FC<{ session: Session; onLogout: () => void; theme: 'dark' | 
                           <button
                             type="button"
                             onClick={handlePdfRemove}
-                            className="text-red-400 hover:text-red-300 font-sans font-bold text-[10px] shrink-0 cursor-pointer ml-1"
+                            className="text-brand-danger hover:text-brand-danger font-sans font-bold text-[10px] shrink-0 cursor-pointer ml-1"
                           >
                             Quitar
                           </button>
@@ -1392,8 +1427,8 @@ const Panel: React.FC<{ session: Session; onLogout: () => void; theme: 'dark' | 
                           <PhoneCall className="w-4 h-4 text-brand-secondary" />
                         </div>
                         <div>
-                          <h4 className="font-sans font-bold text-xs text-brand-text">Simular LLAMADA AI</h4>
-                          <p className="text-[9px] text-brand-muted">Agente real (Claude) + reserva en Supabase</p>
+                          <h4 className="font-sans font-bold text-xs text-brand-text">Escribir a Cira</h4>
+                          <p className="text-[9px] text-brand-muted">Haz de cliente: agente real, reserva real</p>
                         </div>
                       </div>
                       <span className="text-[9px] font-mono text-brand-secondary font-bold animate-pulse shrink-0">
@@ -1443,26 +1478,26 @@ const Panel: React.FC<{ session: Session; onLogout: () => void; theme: 'dark' | 
           
           {/* Quick Metrics Dashboard Card */}
           <div className="bg-brand-surface border border-brand-outline rounded-2xl p-4 space-y-4">
-            <h3 className="font-sans font-bold text-xs text-brand-text uppercase tracking-wider">
+            <h3 className="font-display leading-none text-lg text-brand-text uppercase tracking-[0.1em]">
               Estado de Ocupación
             </h3>
             
             <div className="grid grid-cols-2 gap-3 text-center">
               <div className="bg-brand-surface-low border border-brand-outline p-2.5 rounded-xl">
                 <span className="text-[9px] uppercase font-mono text-brand-muted block">Mesas Libres</span>
-                <strong className="text-zinc-400 text-xl font-mono mt-1 block">{freeTablesCount}</strong>
+                <strong className="text-brand-text text-3xl font-display mt-1 block">{freeTablesCount}</strong>
               </div>
               <div className="bg-brand-surface-low border border-brand-outline p-2.5 rounded-xl">
                 <span className="text-[9px] uppercase font-mono text-brand-muted block">Ocupadas</span>
-                <strong className="text-brand-secondary text-xl font-mono mt-1 block">{occupiedTablesCount}</strong>
+                <strong className="text-brand-primary text-3xl font-display mt-1 block">{occupiedTablesCount}</strong>
               </div>
               <div className="bg-brand-surface-low border border-brand-outline p-2.5 rounded-xl">
                 <span className="text-[9px] uppercase font-mono text-brand-muted block">Reservadas</span>
-                <strong className="text-brand-tertiary text-xl font-mono mt-1 block">{reservedTablesCount}</strong>
+                <strong className="text-brand-tertiary text-3xl font-display mt-1 block">{reservedTablesCount}</strong>
               </div>
               <div className="bg-brand-surface-low border border-brand-outline p-2.5 rounded-xl">
                 <span className="text-[9px] uppercase font-mono text-brand-muted block">Capacidad</span>
-                <strong className="text-brand-text text-xl font-mono mt-1 block">{totalTables}</strong>
+                <strong className="text-brand-text text-3xl font-display mt-1 block">{totalTables}</strong>
               </div>
             </div>
 
@@ -1598,8 +1633,19 @@ const Panel: React.FC<{ session: Session; onLogout: () => void; theme: 'dark' | 
       />
 
       {/* 2. Telefonía AI Calling Simulator Screen (agente real sobre Claude) */}
+      <LlamadaWeb
+        isOpen={isVozOpen}
+        onClose={() => setIsVozOpen(false)}
+        onTerminada={() => refreshFromServer(false)}
+        onAbrirTexto={() => {
+          setIsVozOpen(false);
+          setIsCallOpen(true);
+        }}
+      />
+
       <CallSimulator
         isOpen={isCallOpen}
+        restaurantName={restaurantName}
         onClose={() => setIsCallOpen(false)}
         onReservationCreated={() => {
           // El agente ya creó la reserva en Supabase; refrescamos el plano.
@@ -1633,12 +1679,12 @@ export default function App() {
    * arranquen de acuerdo.
    */
   const [theme, setTheme] = useState<'dark' | 'light'>(() =>
-    localStorage.getItem('dinecontrol_theme') === 'light' ? 'light' : 'dark'
+    localStorage.getItem('cira:theme') === 'dark' ? 'dark' : 'light'
   );
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('dinecontrol_theme', theme);
+    localStorage.setItem('cira:theme', theme);
   }, [theme]);
 
   useEffect(() => {

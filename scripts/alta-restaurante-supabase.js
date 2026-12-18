@@ -1,7 +1,7 @@
 /**
  * Alta de un restaurante nuevo sobre Supabase.
  *
- *   node scripts/alta-restaurante-supabase.js --nombre "Mi Local" [--slug mi-local] [--desde el-sazon-venezolano]
+ *   node scripts/alta-restaurante-supabase.js --nombre "Mi Local" [--slug mi-local] [--desde bomakafe]
  *
  * Diferencia con el alta sobre Airtable, que es el motivo de todo el cambio:
  * allí había que CREAR UNA BASE nueva con sus cinco tablas, sus tipos de campo
@@ -30,7 +30,7 @@ function argumentos() {
   const nombre = leer("--nombre");
   if (!nombre) {
     console.error(
-      'Uso: node scripts/alta-restaurante-supabase.js --nombre "Mi Local" [--slug mi-local] [--desde el-sazon-venezolano]'
+      'Uso: node scripts/alta-restaurante-supabase.js --nombre "Mi Local" [--slug mi-local] [--desde bomakafe]'
     );
     process.exit(1);
   }
@@ -42,7 +42,7 @@ function argumentos() {
       .replace(/[̀-ͯ]/g, "")
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/(^-|-$)/g, "");
-  return { nombre, slug, plantilla: leer("--desde") || "el-sazon-venezolano" };
+  return { nombre, slug, plantilla: leer("--desde") || "bomakafe" };
 }
 
 /** Copia filas de un restaurante a otro, quitando lo que no debe heredarse. */

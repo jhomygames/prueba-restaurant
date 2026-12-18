@@ -11,6 +11,134 @@ valor del registro está en poder mirar atrás y entender por qué algo es como 
 
 ---
 
+## Sesión 2026-12-18 · Escaparate de portafolio (fase 7, sin desplegar ni publicar)
+
+Objetivo: dejar lista la parte de la fase 7 que no necesita accesos del dueño, sobre
+las fases 3-6 todavía en PR. Rama `claude/project-thread-v9z7er`, que integra #5, #4,
+#3 y #6.
+
+### Integración de las fases 3-6
+
+Conflictos resueltos: `SettingsView.tsx` (se queda el recorte de la fase 3, sin las
+tarjetas de WhatsApp ni de plataformas, con el estilo de la fase 4), `app/metadata.json`
+(borrado, fase 3), `.gitignore` y este registro (se suman). `LoginView.tsx` se mezcló
+solo. `DemoAcceso` pasa a usar el `Aviso` de la marca.
+
+### Llamada web y chat de texto
+
+- `LlamadaWeb.tsx`: comprueba `/api/voz/estado` (si no hay minutos, vídeo de
+  `VITE_VIDEO_URL` y paso al chat); aviso de privacidad y casilla **antes** de cargar
+  Turnstile o el SDK de Vapi y de pedir el micrófono; JWT + ticket del Worker; cuenta
+  atrás con `segundosMax`, transcripción, silenciar y colgar. El SDK de Vapi va en un
+  trozo aparte (344 kB) que solo se descarga al llamar.
+- `CallSimulator.tsx` reescrito: el visitante escribe como cliente y Cira responde con
+  `api.simTurno`. Se retira el cliente simulado por Claude (doblaba el coste y el
+  visitante solo miraba). Express sustituye `/api/call/*` por `/api/sim/turno` con el
+  contrato del Worker, para que el panel tenga un solo camino.
+- Turnstile compartido en `app/src/lib/turnstile.ts`. Claves de `localStorage` del panel
+  con prefijo `cira:` (pedido por el plan).
+
+### Escaparate, documentación y CI
+
+- `escaparate/`: `empaquetar.sh` (build `/cira/`, busca secretos, mide peso: ~1 MB),
+  `generar-firebase.mjs` (rewrite + CSP con hash del script en línea +
+  `Permissions-Policy: microphone=(self)`) y procedimiento con la lista de orígenes en
+  tres sitios (Worker, Vapi, Turnstile).
+- README de portafolio, `docs/CASO-DE-ESTUDIO.md` (piloto sin nombre del restaurante ni
+  datos de clientes) y `docs/VIDEO-GUION.md` (75 s, 7 escenas).
+- `.github/workflows/ci.yml`: pruebas sin red, tipos y build del panel, dry-run del
+  Worker y gitleaks sobre los ficheros (el historial tiene identificadores antiguos que
+  gitleaks marca). `app/package-lock.json` pasa a versionarse.
+- `scripts/crear-repo-publico.sh`: repo local de un solo commit, con lista de rutas
+  excluidas, lista de patrones vetados, gitleaks y enlaces del README. No publica.
+
+### Verificado
+
+- `tsc --noEmit` y `vite build` del panel (modo demo, base `/cira/`).
+- Chat y llamada con API simulada en Playwright, claro y oscuro: conversación con
+  herramientas, aviso, casilla y error de Turnstile con icono y texto (Turnstile real
+  bloqueado por la red del entorno). Capturas en `docs/capturas/fase7/`.
+- `npm test`, `scripts/test-cira.mjs` (11 grupos) y la batería de inyección en modo
+  servidor (17/17); `wrangler deploy --dry-run` del Worker.
+- `empaquetar.sh` con un `.env.demo` de prueba y `crear-repo-publico.sh` hasta el commit
+  único (135 ficheros, sin coincidencias vetadas, gitleaks limpio).
+
+### Pendiente
+
+Del dueño: acceso a la web de Firebase (o copiar el paquete y desplegar), dominio,
+llamada real (fija los dominios de la CSP y la latencia), grabar el vídeo, decidir
+licencia, nombre del repo y publicarlo. Sin probar: llamada real con el SDK de Vapi.
+
+---
+
+## Sesión 2026-12-18 · Backend de demo en Cloudflare Workers (fase 5, sin desplegar)
+
+Objetivo: preparar el backend de la demo pública en Cloudflare Workers Free contra
+un Supabase Free solo de demo, listo para que el dueño lo despliegue el sábado.
+No se ha creado ninguna cuenta ni desplegado nada.
+
+### Qué se construyó (carpeta `worker/`)
+
+- **Un Worker sin Express** que reutiliza los módulos de `src/services`
+  (reservas, horario, fechas habladas, `agente.js`) y los de `agente-cira/`
+  (validación, topes, prompt). Se descartó correr Express dentro del Worker: el
+  router propio es pequeño, no depende de compatibilidades de middleware y la
+  API del panel mantiene exactamente las rutas y formas de `staffApi.js`.
+- **CORS con lista cerrada** (`ALLOWED_ORIGINS`): sin origen de la lista no hay
+  API, ni siquiera para scripts sin `Origin`. Nunca `*`, nunca cookies.
+- **«Entrar como demo»**: Turnstile → sesión firmada por el Worker (2 h) en la
+  cabecera Authorization. El login con contraseña responde 410 en la demo.
+- **Voz con ticket de un solo uso**: el Worker firma un JWT público de Vapi de 2
+  minutos limitado al origen y al asistente Cira, con `allowTransientAssistant:
+  false` (el navegador no puede cambiar prompt, voz ni duración), más un ticket
+  que el navegador pasa en `variableValues`. El ticket se gasta cuando Vapi
+  avisa de que la llamada empieza; si falta, caduca o se reutiliza, se cuelga
+  por la `controlUrl`. Las herramientas solo atienden llamadas con ticket.
+- **Cuotas y presupuesto** en un Durable Object con SQLite (el único tipo de
+  Workers Free): sesiones por IP, 3 llamadas/día por IP, 2 simultáneas, minutos
+  del mes repartidos por días, turnos del simulador por IP y diarios, escrituras
+  del panel por sesión y los topes por conversación de `agente-cira/limites.js`.
+  La memoria del Worker no sirve para esto: cada instancia tiene la suya.
+- **Anti-inyección en el servidor**: el conocimiento del local nunca llega por
+  `variableValues` (lo controla el navegador). El Worker reescribe el prompt del
+  asistente en Vapi tras el reinicio nocturno y 30 s después de la última
+  edición de carta, horario o información del local.
+- **Simulador de texto** `POST /api/sim/turno` con Claude Haiku 5.5 y el mismo
+  ejecutor validado que la voz; el navegador solo manda texto, nunca resultados
+  de herramientas.
+- **Reinicio nocturno** con Cron Trigger: `demo_reiniciar()` de la fase 3.
+- **Panel**: `vite.config.ts` con base configurable (`/cira/`), `api.ts` con
+  `VITE_API_BASE`, token en `cira:token` y `DemoAcceso.tsx` (botón con Turnstile).
+
+### Fallos encontrados por el camino
+
+- El primer intento de crear un plato devolvía 500: el esquema exige los 14
+  alérgenos con su grafía exacta. Ahora el Worker normaliza («sesamo» →
+  «Sésamo») y rechaza con 400 lo que no sea de los 14; cualquier otro CHECK de
+  la base se traduce a 400/409 en vez de 500.
+- `info_local` usa `pregunta`/`respuesta`, no título/contenido como se supuso al
+  principio; corregido contra el esquema real.
+- Con los 70 minutos reales, el reparto diario deja una sola llamada en vuelo:
+  las pruebas de concurrencia suben el presupuesto en `.dev.vars`.
+
+### Verificado
+
+`worker/test/local.mjs` contra `wrangler dev` con PostgreSQL 16 + PostgREST
+12.2.3 locales cargados con `supabase/schema.sql` y `seed-demo.sql`, y un
+Turnstile falso: 77/77 comprobaciones (CORS, sesión, API del panel, solapes,
+recortes de entrada, JWT de Vapi y su firma, ticket consumido/reutilizado/
+ausente, herramientas con topes, grupo grande a la bandeja, cuotas y cron).
+El panel compila con `--mode demo` bajo `/cira/`. **No verificado**: llamada
+real de Vapi, colgado por `controlUrl`, PATCH del asistente, Turnstile real y
+simulador con Claude (no hay red hacia esos servicios desde aquí).
+
+### Estado
+
+Rama `claude/project-thread-lwa87b`, apilada sobre las fases 3 y 6. Sin
+desplegar: los pasos del dueño están en `worker/README.md`.
+
+---
+
 ## Sesión 2026-12-18 · Agente Cira en Vapi (fase 6, sin crear el asistente)
 
 Objetivo: dejar el agente de voz de la demo versionado en el repo, listo para que el dueño lo
@@ -40,6 +168,133 @@ cree en su cuenta de Vapi. Rama `claude/project-thread-2o056i`. Detalle en `docs
 - `node scripts/test-inyeccion/run.mjs` (modo servidor): 17/17.
 - Modos `modelo` y `worker` **sin ejecutar**: no hay clave de Anthropic en este entorno y el
   Worker aún no está desplegado. Tampoco se ha hecho la llamada real: requiere la cuenta del dueño.
+
+---
+
+## Sesión 2026-12-18 · Recorte del código y restaurante ficticio (fase 3 del plan Cira)
+
+Objetivo: dejar un solo camino de datos (Supabase), versionar el esquema, crear el
+restaurante ficticio de la demo y quitar todo lo que la demo no usa. Las fases 4
+(identidad), 5 (Worker) y 6 (agente Cira) trabajan en paralelo en sus ramas; los
+nombres de ficheros, tablas y columnas se acordaron con ellas antes de escribir.
+
+### Esquema y semilla
+
+- `supabase/schema.sql`: no existía ningún SQL en el repo. Se **reconstruyó a partir de
+  lo que el código lee y escribe**, no de un volcado de producción (no se tocó esa base).
+  Idempotente, RLS activada sin políticas en las 12 tablas. Nuevas: `info_local`
+  (preguntas frecuentes del local, para la fase 6) y `mensajes_simulados` (bandeja de
+  avisos, contrato de la fase 5). `historial_reservas` gana `restaurante`.
+  `whatsapp_chat_historial` (de n8n) no entra.
+- `supabase/seed-demo.sql`: **Casa Olmo**, cocina de mercado en Madrid, todo inventado.
+  15 mesas en sala, barra y terraza; 33 platos con recetas inventadas y alérgenos
+  asignados según esas recetas, cubriendo los 14; un plato no disponible para probar que
+  el agente lo respeta; 19 entradas de información práctica; clientes y reservas de
+  relleno. Va dentro de `demo_reiniciar()` porque el Worker la llama cada noche.
+- `supabase/seed-pruebas.sql`: restaurante `pruebas` con horario amplio para los tests.
+  Antes las pruebas escribían en la base real del Rincón con fecha 2099 y dependían de
+  su horario; ahora no tocan ni la demo.
+
+### Retirado
+
+Capa de Airtable entera, `autoSync`, conectores de plataformas (TheFork, n8n, demo),
+recordatorios y reseñas reales (`internalJobs`), el WhatsApp antiguo, scripts de
+Airtable, blueprints de Make, la carta del Rincón, `src/config/menu.json`, los restos de
+Google AI Studio en `app/` y la dependencia `twilio`. En Configuración desaparecen las
+tarjetas de WhatsApp (Twilio) y de plataformas externas. Los documentos antiguos pasan a
+`docs/historico/`; CLAUDE.md queda solo con el estado vigente.
+
+`notificaciones.js` (llamaba a webhooks de n8n) y `transferToHuman.js` (Twilio) se
+sustituyen por `avisos.js`, que escribe en `mensajes_simulados`. Así `agente.js` ya no
+arrastra nada que no funcione en un Worker. Los avisos se esperan con `await` (nunca
+lanzan): en un Worker una promesa suelta puede cortarse al responder.
+
+Se mantiene `dialectoMarta.js` mientras el asistente Marta pueda seguir recibiendo
+llamadas: su apagado depende de pasos del dueño en Vapi.
+
+### Simulador
+
+`callSim.js` usaba `toolDispatcher` (Airtable): sus reservas nunca aparecían en el panel.
+Ahora ejecuta `agente.js`, el mismo código que la voz, con Claude Haiku 5.5
+(`CIRA_MODEL`). El guion provisional (`voicePrompt.js`) pasa a llamarse Cira, solo en
+español, con la zona horaria del local, el umbral real de grupos (10) y la herramienta
+de modificar. El guion definitivo es de la fase 6.
+
+### Fallos encontrados al probar (corregidos)
+
+- `restaurantes.duracion_reserva_min` **no se leía nunca**: `aRestaurante` no lo
+  mapeaba, así que lo guardado en Configuración no llegaba al cálculo de solapes, que
+  usaba siempre 120 minutos.
+- El esquema de herramientas llama al consentimiento `lopd_accepted`, pero `agente.js`
+  solo leía `lopd`: toda reserva hecha con ese esquema quedaba sin consentimiento y sin
+  aviso de confirmación. Ahora acepta los dos.
+- `historial_reservas` se escribía sin restaurante (estaba en la lista de tablas sin
+  tenant por herencia de n8n).
+- `PATCH /api/reservations/:id` con la misma mesa como principal y unida dejaba la
+  reserva «Mesa 7 + Mesa 7». Lo destapó `test-fusion-mesas`; ahora responde 409
+  `misma_mesa`.
+- Primera versión de la semilla: una reserva de cena caía en domingo, que no tiene cena.
+  Se separaron los días con comida de los días con cena.
+
+### Verificado
+
+- `schema.sql` y `seed-demo.sql` cargados **dos veces** en PostgreSQL 16 local sin
+  errores; todas las reservas de la semilla caen dentro de un turno; un rol sin permisos
+  recibe `permission denied` al llamar a `demo_reiniciar()`.
+- Con PostgREST 13 delante de esa base (y un proxy que imita `/rest/v1` de Supabase),
+  `agente.js` de punta a punta: disponibilidad, crear, modificar y anular por fecha
+  hablada, grupo de 12 derivado, lunes cerrado, carta sin gluten, plato no disponible
+  oculto y avisos escritos en la bandeja.
+- `test-solapes`, `test-silla-extra`, `test-dialecto-marta`, `test-fecha-hablada`, y con
+  el servidor en marcha `test-fusion-mesas`, `test-patch-reserva` y `test-turnos-api`:
+  todos en verde. `tsc --noEmit` y `vite build` del panel; `npm audit`: 0.
+- **No verificado**: una conversación real del simulador con Claude (no había clave de
+  Anthropic en el entorno) ni nada contra Supabase de verdad.
+
+### Estado
+
+Rama `claude/project-thread-m1xfuu`, en PR para revisión del dueño. Pendiente: crear el
+proyecto Supabase de demo y cargar el esquema y la semilla (necesita al dueño), borrar
+`dialectoMarta.js` tras el apagado de Marta, y que la fase 6 sustituya el guion
+provisional.
+
+
+---
+
+## Sesión 2026-12-18 · Identidad Cira y rediseño del plano (fase 4 del plan)
+
+Rama `claude/project-thread-0csbob`. Solo lo visual del panel (`app/`); backend sin tocar.
+
+- **Tokens nuevos** en `app/src/index.css`: crema por defecto, azul noche en oscuro. Primario =
+  terracota oscurecida `#9B5039` (5,3:1; la pura da 4,46), reservada = dorado oscurecido
+  `#8A5F24` (ya no coincide con el primario), ocupada = terracota, éxito `#237A57`, error
+  `#A63A2E`, con variantes claras en oscuro (todas ≥4,5:1 medidas con la fórmula WCAG).
+- **Tipografía**: Saira Extra Condensed 500 en titulares y cifras grandes, Saira en el cuerpo,
+  Saira Semi Condensed con números tabulares donde antes había JetBrains Mono.
+- **Marca**: «DineControl AI» → Cira en login, cabecera, plano, título y metadata. Símbolo
+  y favicon PROVISIONALES dibujados según la descripción (`CiraMarca.tsx`, `public/`): se
+  sustituyen por el SVG oficial cuando llegue.
+- **Plano rediseñado**: el estado va en el tablero y se distingue sin color (libre claro,
+  reservada tintada con contorno grueso, ocupada maciza, fuera de servicio rayada y
+  discontinua); sillas con respaldo curvo y siempre neutras; muros rayados como en un plano;
+  macetas vistas desde arriba; sofá con cojines; barra con canto dorado; avisos debajo de la
+  mesa; selección con anillo en vez de cambio de color; leyenda con la misma muestra.
+- **Errores con icono y texto** (componente `Aviso`), incluida la pérdida de conexión, que
+  antes era solo un punto rojo.
+- **Arreglos de paso**: una mesa fuera de servicio volvía a «libre» por un efecto de `App.tsx`;
+  una mesa con el grupo sentado se pintaba como reservada.
+- **Arnés de capturas** `app/scripts/capturas.mjs`: Vite + API simulada con un restaurante
+  ficticio, fotos de todas las vistas en claro, oscuro y móvil, sin backend.
+
+### Verificado
+
+`tsc --noEmit` y `vite build` del panel; capturas de todas las vistas en los dos temas y en
+móvil (algunas en `docs/capturas/fase4/`).
+
+### Pendiente
+
+SVG oficial del símbolo; revisión del dueño; el tema se guarda ahora en `cira:theme`
+(quien tenía el oscuro elegido vuelve a ver el claro una vez).
 
 ---
 

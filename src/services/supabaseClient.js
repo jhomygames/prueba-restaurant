@@ -1,16 +1,11 @@
 /**
  * Cliente de datos sobre Supabase (PostgREST).
  *
- * Sustituye a `airtableClient`. La diferencia de fondo no es el proveedor sino
- * cómo se separan los restaurantes:
+ * Una sola base para todos los restaurantes y una COLUMNA `restaurante` en
+ * cada tabla (esquema en supabase/schema.sql). Dar de alta un local es
+ * insertar unas filas.
  *
- *   Airtable  -> una BASE distinta por restaurante (`baseId`)
- *   Supabase  -> una sola base, y una COLUMNA `restaurante` en cada tabla
- *
- * Eso es lo que hace que dar de alta un local nuevo pase de "crear una base con
- * sus cinco tablas" a "insertar unas filas".
- *
- * A cambio, el aislamiento ya no lo garantiza la infraestructura sino el
+ * A cambio, el aislamiento no lo garantiza la infraestructura sino el
  * código: si una consulta olvida filtrar por `restaurante`, devuelve datos de
  * todos los locales. Por eso **el tenant es siempre el primer argumento y
  * obligatorio**, igual que lo era `baseId`: una llamada que lo omita falla en
@@ -30,17 +25,12 @@
  *                   quien entra. Tiene columna `restaurante`, pero como dato,
  *                   no como filtro: es lo que se usa DESPUÉS para montar la
  *                   sesión.
- *   historial_reservas — la traza de n8n, que no distingue local todavía.
- *   whatsapp_chat_historial — la escribe n8n con el teléfono como `session_id`
- *                   y no tiene columna de local. Solo se consulta para saber si
- *                   existe conversación previa, nunca para leer su contenido.
+ *
+ * `historial_reservas` y `whatsapp_chat_historial` estuvieron aquí mientras las
+ * escribía n8n sin columna de local. El historial ya la tiene y el chat de
+ * WhatsApp de n8n salió del esquema (fase 3 del plan).
  */
-const TABLAS_SIN_TENANT = new Set([
-  "restaurantes",
-  "usuarios",
-  "historial_reservas",
-  "whatsapp_chat_historial",
-]);
+const TABLAS_SIN_TENANT = new Set(["restaurantes", "usuarios"]);
 
 function config() {
   const url = process.env.SUPABASE_URL;
@@ -101,7 +91,7 @@ async function pedir(ruta, opciones = {}) {
  *
  * Sin esto, un nombre con una coma («Pérez, Ana») partiría el filtro en dos
  * condiciones y la consulta devolvería lo que no debe. Es el mismo tipo de
- * fallo que ya nos mordió con las fórmulas de Airtable.
+ * fallo que ya nos mordió con las fórmulas de Airtable, la base anterior.
  */
 function valor(v) {
   const s = String(v == null ? "" : v);

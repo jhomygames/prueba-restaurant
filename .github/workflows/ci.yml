@@ -1,0 +1,96 @@
+# CI ligera: solo pruebas sin red y compilaciones. No usa secretos ni despliega nada.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pruebas:
+    name: Pruebas sin red
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Fechas habladas
+        run: npm test
+      - name: Agente Cira (validación, conocimiento, Vapi, latencia)
+        run: node scripts/test-cira.mjs
+      - name: Batería de prompt injection (modo servidor)
+        run: node scripts/test-inyeccion/run.mjs
+
+  panel:
+    name: Panel (tipos y build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npx tsc --noEmit
+      - name: Build de la demo (/cira/)
+        run: npx vite build
+        env:
+          VITE_BASE: /cira/
+          VITE_DEMO: "1"
+          VITE_API_BASE: https://cira-demo.example.workers.dev
+          VITE_TURNSTILE_SITE_KEY: 1x00000000000000000000AA
+      - name: El paquete no lleva secretos
+        run: |
+          if grep -RIlE 'sk-ant-|sb_secret_|service_role|VAPI_PRIVATE|ANTHROPIC_API_KEY' dist; then
+            echo "El paquete del panel contiene algo que parece un secreto." >&2
+            exit 1
+          fi
+
+  worker:
+    name: Worker (empaqueta)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: worker
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: worker/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npx wrangler deploy --dry-run --outdir .wrangler/dry-run
+        env:
+          WRANGLER_SEND_METRICS: "false"
+
+  secretos:
+    name: Búsqueda de secretos (gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      # Se revisan los ficheros actuales, no el historial: el historial de este repo
+      # privado tiene identificadores antiguos (no credenciales) que gitleaks marca, y
+      # el repo público nace con un único commit (scripts/crear-repo-publico.sh).
+      - name: gitleaks
+        run: |
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.24.2/gitleaks_8.24.2_linux_x64.tar.gz | tar -xz gitleaks
+          ./gitleaks dir . --no-banner --redact -v

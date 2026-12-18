@@ -1,0 +1,19 @@
+{
+  "name": "cira-demo-worker",
+  "version": "1.0.0",
+  "description": "Backend de demo de Cira en Cloudflare Workers",
+  "scripts": {
+    "dev": "wrangler dev --test-scheduled",
+    "deploy": "wrangler deploy",
+    "test:local": "node test/local.mjs",
+    "check": "wrangler deploy --dry-run --outdir .wrangler/dry-run"
+  },
+  "devDependencies": {
+    "wrangler": "^4.176.0"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.22.0"
+  },
+  "private": true,
+  "type": "module"
+}

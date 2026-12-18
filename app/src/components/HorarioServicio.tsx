@@ -145,7 +145,7 @@ export const HorarioServicio: React.FC<Props> = ({ onNotify, onHorarioGuardado }
           <CalendarClock className="w-4 h-4" />
         </div>
         <div>
-          <h3 className="font-sans font-bold text-sm text-brand-text">Horario de servicio de cocina</h3>
+          <h3 className="font-display leading-none text-xl text-brand-text">Horario de servicio de cocina</h3>
           <p className="text-[10px] text-brand-muted">A qué horas puede empezar una reserva. Lo respetan el panel y el agente de voz</p>
         </div>
       </div>
@@ -173,7 +173,7 @@ export const HorarioServicio: React.FC<Props> = ({ onNotify, onHorarioGuardado }
               key={i}
               className={`rounded-xl border p-3 space-y-2.5 ${
                 filaMala === i
-                  ? 'border-red-500/50 bg-red-500/5'
+                  ? 'border-brand-danger/50 bg-brand-danger/5'
                   : f.activo
                     ? 'border-brand-outline bg-brand-surface-low'
                     : 'border-brand-outline/50 bg-brand-surface-low/40 opacity-60'
@@ -230,7 +230,7 @@ export const HorarioServicio: React.FC<Props> = ({ onNotify, onHorarioGuardado }
                       setGuardado(false);
                     }}
                     title="Eliminar esta franja"
-                    className="text-brand-muted hover:text-red-400 transition-colors cursor-pointer p-1"
+                    className="text-brand-muted hover:text-brand-danger transition-colors cursor-pointer p-1"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -306,13 +306,13 @@ export const HorarioServicio: React.FC<Props> = ({ onNotify, onHorarioGuardado }
         </div>
 
         {error && (
-          <div className="flex items-start gap-2 rounded-lg p-2.5 text-[11px] border bg-red-500/10 border-red-500/25 text-red-300">
+          <div className="flex items-start gap-2 rounded-lg p-2.5 text-[11px] border bg-brand-danger/10 border-brand-danger/25 text-brand-danger">
             <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
             <span className="leading-relaxed">{error}</span>
           </div>
         )}
         {guardado && !error && (
-          <div className="flex items-start gap-2 rounded-lg p-2.5 text-[11px] border bg-emerald-500/10 border-emerald-500/25 text-emerald-300">
+          <div className="flex items-start gap-2 rounded-lg p-2.5 text-[11px] border bg-brand-success/10 border-brand-success/25 text-brand-success">
             <Check className="w-3.5 h-3.5 shrink-0 mt-0.5" />
             <span className="leading-relaxed">Horario guardado. Ya lo aplican el panel y el agente de voz.</span>
           </div>

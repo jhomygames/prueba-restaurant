@@ -122,7 +122,7 @@ async function main() {
   comprobar("a las 21:30 sí entra", dentro.status === 201, `${dentro.status} ${JSON.stringify(dentro.cuerpo)}`);
   if (dentro.status === 201) {
     const db = require("../src/services/supabaseClient");
-    await db.borrar({ restaurante: "el-sazon-venezolano" }, "reservas", dentro.cuerpo.id).catch(() => {});
+    await db.borrar({ restaurante: process.env.TEST_SLUG || "pruebas" }, "reservas", dentro.cuerpo.id).catch(() => {});
   }
 }
 

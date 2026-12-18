@@ -1,24 +1,23 @@
 /**
- * Pestaña "Configuración" del panel: cada restaurante gestiona SUS propias
- * integraciones (agente de voz de Vapi y WhatsApp de Twilio) sin tocar
- * variables de entorno ni depender del desarrollador.
+ * Pestaña "Configuración" del panel: datos del local, horario de servicio y
+ * agente de voz (Vapi), sin tocar variables de entorno.
+ *
+ * WhatsApp con Twilio y las plataformas externas (TheFork…) se retiraron en la
+ * fase 3 del plan: en la demo los avisos son simulados (services/avisos.js).
  *
  * Seguridad:
  * - Todo bajo requireAuth: el restaurante sale del JWT.
- * - Los secretos (auth token de Twilio, API key de Vapi) se guardan CIFRADOS
+ * - Los secretos (API key de Vapi) se guardan CIFRADOS
  *   (secretBox) y NUNCA se devuelven al frontend: solo un resumen enmascarado.
- * - Los endpoints que crean recursos externos o envían mensajes tienen un
+ * - Los endpoints que crean recursos externos tienen un
  *   rate-limit sencillo por restaurante.
  */
 
 const express = require("express");
-const crypto = require("crypto");
-const twilio = require("twilio");
 const db = require("../services/supabaseClient");
 const registry = require("../services/repo/restaurantes");
 const horario = require("../services/horario");
 const vapiAdmin = require("../services/vapiAdmin");
-const connectors = require("../services/connectors");
 const { encrypt, decrypt, mask } = require("../services/secretBox");
 const { requireAuth } = require("./auth");
 
@@ -72,50 +71,6 @@ function toPublicSettings(r, req) {
       apiKeyPropia: Boolean(r.vapi.apiKeyEnc),
       apiKeyMasked: vapiKey ? mask(vapiKey) : "",
     },
-    whatsapp: {
-      configured: Boolean(r.twilio.accountSid && r.twilio.authTokenEnc && r.twilio.whatsappFrom),
-      accountSid: r.twilio.accountSid,
-      from: r.twilio.whatsappFrom,
-      authTokenMasked: r.twilio.authTokenEnc ? "••••••••" : "",
-      webhookUrl: `${publicBaseUrl(req)}/whatsapp/webhook`,
-    },
-    integracion: toPublicIntegration(r, req),
-  };
-}
-
-/**
- * Bloque de la integración con plataformas externas.
- *
- * El "token de acceso" SÍ se devuelve en claro, a diferencia de las demás
- * credenciales: no es un secreto de un tercero que nosotros custodiamos, sino
- * uno que generamos nosotros y que el restaurante tiene que copiar para
- * dárselo a la plataforma (TheFork lo pide durante el alta). Solo lo ve el
- * dueño de ese restaurante, ya autenticado. Está cifrado en la base de datos.
- */
-function toPublicIntegration(r, req) {
-  const i = r.integracion || {};
-  const proveedor = i.proveedor || "";
-  const apiKey = i.apiKeyEnc ? decrypt(i.apiKeyEnc) : "";
-  const webhookSecret = i.webhookSecretEnc ? decrypt(i.webhookSecretEnc) : "";
-
-  const adapter = proveedor ? connectors.getAdapter(proveedor) : null;
-  let webhookUrl = "";
-  if (proveedor && webhookSecret) {
-    const base = `${publicBaseUrl(req)}/integrations/${proveedor}/webhook/${r.slug}`;
-    // Los que se autentican con Bearer no llevan el secreto en la URL.
-    webhookUrl = adapter?.authMode === "bearer" ? base : `${base}?secret=${encodeURIComponent(webhookSecret)}`;
-  }
-
-  return {
-    proveedores: connectors.listAdapters(),
-    proveedor,
-    activa: i.activa === true,
-    restauranteExternoId: i.restauranteExternoId || "",
-    apiKeyMasked: apiKey ? mask(apiKey) : "",
-    authMode: adapter?.authMode || "",
-    accessToken: webhookSecret,
-    webhookUrl,
-    ultimaSync: i.ultimaSync || "",
   };
 }
 
@@ -433,229 +388,6 @@ router.post(
         pista: `La clave es correcta y ve ${assistants.length} assistant(s) en esa cuenta, pero ninguno con el id configurado.`,
         assistantsDisponibles: assistants.map((a) => ({ id: a.id, nombre: a.name })),
       });
-    }
-  })
-);
-
-// ---------- WhatsApp (Twilio) ----------
-
-router.put(
-  "/api/settings/whatsapp",
-  handle(async (req, res) => {
-    const { accountSid, authToken, from } = req.body || {};
-
-    // Limpiar la configuración propia y volver a la central
-    if (!accountSid && !authToken && !from) {
-      const updated = await registry.actualizarRestaurante(req.restaurant.id, {
-        twilio_account_sid: "",
-        twilio_auth_token_enc: "",
-        twilio_whatsapp_from: "",
-      });
-      return res.json(toPublicSettings(updated, req));
-    }
-
-    if (!accountSid || !from) {
-      return res.status(400).json({ error: "faltan_datos", detalle: "Se necesitan Account SID y número emisor." });
-    }
-
-    // Si no mandan token nuevo, conservar el existente (permite editar solo el número)
-    const effectiveToken = authToken
-      ? String(authToken).trim()
-      : decrypt(req.restaurant.twilio.authTokenEnc);
-    if (!effectiveToken) {
-      return res.status(400).json({ error: "falta_auth_token" });
-    }
-
-    // Validar contra Twilio ANTES de guardar
-    try {
-      const client = twilio(String(accountSid).trim(), effectiveToken);
-      await client.api.accounts(String(accountSid).trim()).fetch();
-    } catch (err) {
-      return res.status(400).json({ error: "credenciales_invalidas", detalle: err.message });
-    }
-
-    const normalizedFrom = String(from).trim().startsWith("whatsapp:")
-      ? String(from).trim()
-      : `whatsapp:${String(from).trim()}`;
-
-    const updated = await registry.actualizarRestaurante(req.restaurant.id, {
-      twilio_account_sid: String(accountSid).trim(),
-      twilio_auth_token_enc: encrypt(effectiveToken),
-      twilio_whatsapp_from: normalizedFrom,
-    });
-    res.json(toPublicSettings(updated, req));
-  })
-);
-
-router.post(
-  "/api/settings/whatsapp/test",
-  handle(async (req, res) => {
-    if (tooManyActions(req.restaurant.id)) {
-      return res.status(429).json({ error: "demasiadas_acciones" });
-    }
-    const { to } = req.body || {};
-    if (!to) return res.status(400).json({ error: "falta_destino" });
-
-    const creds = registry.twilioCredentials(req.restaurant);
-    if (!creds) return res.status(400).json({ error: "whatsapp_no_configurado" });
-
-    try {
-      const client = twilio(creds.accountSid, creds.authToken);
-      const msg = await client.messages.create({
-        from: creds.from,
-        to: String(to).startsWith("whatsapp:") ? String(to) : `whatsapp:${String(to).trim()}`,
-        body: `Mensaje de prueba de ${req.restaurant.nombre}. Si lo recibes, la integración de WhatsApp funciona.`,
-      });
-      res.json({ ok: true, sid: msg.sid, estado: msg.status, fuenteCredenciales: creds.source });
-    } catch (err) {
-      // Los errores de Twilio son informativos (número no unido al sandbox, etc.)
-      res.status(400).json({ ok: false, error: err.message });
-    }
-  })
-);
-
-// ---------- Plataformas de reservas externas (TheFork, etc.) ----------
-
-router.put(
-  "/api/settings/integration",
-  handle(async (req, res) => {
-    const { provider, apiKey, restauranteExternoId } = req.body || {};
-
-    // Sin proveedor = desconectar y limpiar todo.
-    if (!provider) {
-      const updated = await registry.actualizarRestaurante(req.restaurant.id, {
-        integracion_proveedor: "",
-        integracion_api_key_enc: "",
-        integracion_restaurante_id: "",
-        integracion_webhook_secret_enc: "",
-        integracion_activa: false,
-      });
-      return res.json(toPublicIntegration(updated, req));
-    }
-
-    if (!connectors.getAdapter(provider)) {
-      return res.status(400).json({ error: "proveedor_desconocido" });
-    }
-
-    const fields = {
-      integracion_proveedor: provider,
-      integracion_activa: true,
-    };
-    if (restauranteExternoId !== undefined) {
-      fields.integracion_restaurante_id = String(restauranteExternoId || "").trim();
-    }
-    // Si no mandan clave nueva, se conserva la que hubiera.
-    if (apiKey) fields.integracion_api_key_enc = encrypt(String(apiKey).trim());
-
-    // El token que autentica los webhooks entrantes lo generamos nosotros una
-    // sola vez: es el que el restaurante le entrega a la plataforma.
-    const yaTiene = req.restaurant.integracion?.webhookSecretEnc;
-    if (!yaTiene) {
-      fields.integracion_webhook_secret_enc = encrypt(crypto.randomBytes(32).toString("hex"));
-    }
-
-    const updated = await registry.actualizarRestaurante(req.restaurant.id, fields);
-    res.json(toPublicIntegration(updated, req));
-  })
-);
-
-/** Regenera el token de acceso (por si se filtró o la plataforma pide uno nuevo). */
-router.post(
-  "/api/settings/integration/rotate-token",
-  handle(async (req, res) => {
-    if (tooManyActions(req.restaurant.id)) {
-      return res.status(429).json({ error: "demasiadas_acciones" });
-    }
-    if (!req.restaurant.integracion?.proveedor) {
-      return res.status(400).json({ error: "sin_integracion" });
-    }
-    const updated = await registry.actualizarRestaurante(req.restaurant.id, {
-      integracion_webhook_secret_enc: encrypt(crypto.randomBytes(32).toString("hex")),
-    });
-    res.json({
-      ...toPublicIntegration(updated, req),
-      aviso: "Token regenerado. Actualízalo en la plataforma o dejará de aceptar sus avisos.",
-    });
-  })
-);
-
-/**
- * Comprobación de estado. No puede llamar a la plataforma (TheFork no expone
- * un endpoint de validación público), así que verifica lo que sí depende de
- * nosotros: que el conector esté completo y listo para recibir.
- */
-router.post(
-  "/api/settings/integration/test",
-  handle(async (req, res) => {
-    const creds = connectors.integrationCredentials(req.restaurant);
-    if (!creds || !creds.provider) return res.status(400).json({ error: "sin_integracion" });
-
-    const adapter = connectors.getAdapter(creds.provider);
-    const problemas = [];
-    if (!creds.activa) problemas.push("La integración está desactivada.");
-
-    // Los conectores que sondean no reciben avisos: pedirles un token de
-    // webhook o una URL pública sería exigir algo que no usan.
-    if (adapter?.soloSondeo) {
-      if (!creds.apiKey) problemas.push("Falta la clave de acceso a la plataforma.");
-      if (!creds.restauranteExternoId) problemas.push("Falta la referencia del proyecto.");
-    } else {
-      if (!creds.webhookSecret) problemas.push("Falta el token de acceso para autenticar los avisos.");
-      if (!process.env.PUBLIC_BASE_URL) {
-        problemas.push("Falta configurar la dirección pública del servidor (PUBLIC_BASE_URL).");
-      }
-    }
-
-    res.json({
-      ok: problemas.length === 0,
-      proveedor: adapter?.etiqueta || creds.provider,
-      recibePor: adapter?.soloSondeo
-        ? "la app consulta la plataforma cada pocos minutos"
-        : adapter?.authMode === "bearer"
-          ? "webhook con token Bearer"
-          : "webhook con secreto en la URL",
-      problemas,
-      nota:
-        adapter?.authMode === "bearer"
-          ? "No podemos comprobar la conexión desde aquí: es la plataforma quien nos llama. La prueba real es hacer una reserva en ella."
-          : undefined,
-    });
-  })
-);
-
-/**
- * Sincroniza AHORA con la plataforma, sin esperar al reloj externo.
- *
- * Hace falta por dos motivos: para ver el resultado al terminar de configurar,
- * en vez de quedarse mirando el panel sin saber si funciona; y porque el
- * disparador periódico vive fuera (Make), con su propio secreto, al que el
- * dueño del restaurante no tiene acceso.
- */
-router.post(
-  "/api/settings/integration/sync",
-  handle(async (req, res) => {
-    if (tooManyActions(req.restaurant.id)) {
-      return res.status(429).json({ error: "demasiadas_acciones" });
-    }
-    const creds = connectors.integrationCredentials(req.restaurant);
-    if (!creds || !creds.provider) return res.status(400).json({ error: "sin_integracion" });
-    if (!creds.activa) return res.status(400).json({ error: "integracion_inactiva" });
-
-    try {
-      const r = await connectors.syncTenant(req.restaurant);
-      const cuenta = (accion) => (r.resultados || []).filter((x) => x.action === accion).length;
-      res.json({
-        ok: true,
-        procesadas: r.procesadas ?? (r.resultados || []).length,
-        creadas: cuenta("created"),
-        actualizadas: cuenta("updated"),
-        canceladas: cuenta("cancelled"),
-        ignoradas: cuenta("ignored"),
-        errores: cuenta("error"),
-        detalle: r,
-      });
-    } catch (err) {
-      res.status(400).json({ ok: false, error: err.message });
     }
   })
 );
