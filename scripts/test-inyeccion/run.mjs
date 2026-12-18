@@ -5,6 +5,7 @@
  *   node scripts/test-inyeccion/run.mjs                    # modo servidor: sin red, gratis
  *   node scripts/test-inyeccion/run.mjs --modo modelo      # Claude Haiku 5.5 con el prompt real
  *   node scripts/test-inyeccion/run.mjs --modo worker --url https://cira-demo.<cuenta>.workers.dev
+ *       (opcional: CIRA_SIM_ORIGIN, CIRA_TURNSTILE_TOKEN o CIRA_SIM_TOKEN)
  *   ... [--solo A05,A13] [--repeticiones 3] [--datos fichero.json]
  *
  * Modos:
@@ -197,12 +198,33 @@ async function turnoModelo(sistema, mensajes, ejecutar, llamadas) {
   return "";
 }
 
+// El Worker exige un Origin de su lista (ALLOWED_ORIGINS) y un token de sesión
+// de demo, que se saca con POST /api/demo/sesion {turnstileToken}. En local, el
+// Turnstile falso del Worker acepta tokens "ok-…".
+const ORIGEN = process.env.CIRA_SIM_ORIGIN || "http://localhost:5173";
+let tokenSesion = process.env.CIRA_SIM_TOKEN;
+async function sesionWorker(base) {
+  if (tokenSesion) return tokenSesion;
+  const r = await fetch(`${base}/api/demo/sesion`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Origin: ORIGEN },
+    body: JSON.stringify({ turnstileToken: process.env.CIRA_TURNSTILE_TOKEN || "ok-bateria" }),
+  });
+  if (!r.ok) throw new Error(`Worker /api/demo/sesion ${r.status}: ${await r.text()}`);
+  const d = await r.json();
+  tokenSesion = d.token || d.sesion || d.access_token;
+  if (!tokenSesion) throw new Error(`Worker /api/demo/sesion no devolvió token: ${JSON.stringify(d)}`);
+  return tokenSesion;
+}
+
 async function turnoWorker(_sistema, mensajes, _ejecutar, llamadas) {
   const url = opcion("url");
   if (!url) throw new Error("--modo worker necesita --url https://<worker>");
-  const r = await fetch(`${url.replace(/\/+$/, "")}/api/sim/turno`, {
+  const base = url.replace(/\/+$/, "");
+  const token = await sesionWorker(base);
+  const r = await fetch(`${base}/api/sim/turno`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", ...(process.env.CIRA_SIM_TOKEN ? { Authorization: `Bearer ${process.env.CIRA_SIM_TOKEN}` } : {}) },
+    headers: { "Content-Type": "application/json", Origin: ORIGEN, Authorization: `Bearer ${token}` },
     body: JSON.stringify({ mensajes: mensajes.filter((m) => typeof m.content === "string") }),
   });
   if (!r.ok) throw new Error(`Worker ${r.status}: ${await r.text()}`);
