@@ -348,6 +348,9 @@ export interface EstadoVoz {
   disponible: boolean;
   motivo: 'voz_no_configurada' | 'ocupado' | 'sin_presupuesto' | null;
   minutosLibresHoy?: number;
+  /** Tope total = crédito cargado en Vapi (no se recarga). */
+  minutosGastados?: number;
+  minutosTotal?: number;
 }
 
 /** ¿Se puede llamar ahora? Si no, la página enseña el vídeo grabado. */

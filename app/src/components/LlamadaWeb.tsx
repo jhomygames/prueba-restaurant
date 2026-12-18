@@ -46,7 +46,7 @@ function urlIncrustable(url: string): string | null {
 const MOTIVOS_SIN_VOZ: Record<string, string> = {
   voz_no_configurada: 'La llamada de voz no está activa ahora mismo.',
   ocupado: 'Cira está atendiendo otra llamada. Prueba en un par de minutos.',
-  sin_presupuesto: 'Por hoy se han agotado los minutos de voz de la demo.',
+  sin_presupuesto: 'Se han agotado los minutos de voz de la demo por ahora.',
 };
 
 function errorDeMicrofono(err: any): string | null {
