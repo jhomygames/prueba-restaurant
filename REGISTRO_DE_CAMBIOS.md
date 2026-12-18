@@ -11,6 +11,66 @@ valor del registro está en poder mirar atrás y entender por qué algo es como 
 
 ---
 
+## Sesión 2026-12-18 · Escaparate de portafolio (fase 7, sin desplegar ni publicar)
+
+Objetivo: dejar lista la parte de la fase 7 que no necesita accesos del dueño, sobre
+las fases 3-6 todavía en PR. Rama `claude/project-thread-v9z7er`, que integra #5, #4,
+#3 y #6.
+
+### Integración de las fases 3-6
+
+Conflictos resueltos: `SettingsView.tsx` (se queda el recorte de la fase 3, sin las
+tarjetas de WhatsApp ni de plataformas, con el estilo de la fase 4), `app/metadata.json`
+(borrado, fase 3), `.gitignore` y este registro (se suman). `LoginView.tsx` se mezcló
+solo. `DemoAcceso` pasa a usar el `Aviso` de la marca.
+
+### Llamada web y chat de texto
+
+- `LlamadaWeb.tsx`: comprueba `/api/voz/estado` (si no hay minutos, vídeo de
+  `VITE_VIDEO_URL` y paso al chat); aviso de privacidad y casilla **antes** de cargar
+  Turnstile o el SDK de Vapi y de pedir el micrófono; JWT + ticket del Worker; cuenta
+  atrás con `segundosMax`, transcripción, silenciar y colgar. El SDK de Vapi va en un
+  trozo aparte (344 kB) que solo se descarga al llamar.
+- `CallSimulator.tsx` reescrito: el visitante escribe como cliente y Cira responde con
+  `api.simTurno`. Se retira el cliente simulado por Claude (doblaba el coste y el
+  visitante solo miraba). Express sustituye `/api/call/*` por `/api/sim/turno` con el
+  contrato del Worker, para que el panel tenga un solo camino.
+- Turnstile compartido en `app/src/lib/turnstile.ts`. Claves de `localStorage` del panel
+  con prefijo `cira:` (pedido por el plan).
+
+### Escaparate, documentación y CI
+
+- `escaparate/`: `empaquetar.sh` (build `/cira/`, busca secretos, mide peso: ~1 MB),
+  `generar-firebase.mjs` (rewrite + CSP con hash del script en línea +
+  `Permissions-Policy: microphone=(self)`) y procedimiento con la lista de orígenes en
+  tres sitios (Worker, Vapi, Turnstile).
+- README de portafolio, `docs/CASO-DE-ESTUDIO.md` (piloto sin nombre del restaurante ni
+  datos de clientes) y `docs/VIDEO-GUION.md` (75 s, 7 escenas).
+- `.github/workflows/ci.yml`: pruebas sin red, tipos y build del panel, dry-run del
+  Worker y gitleaks sobre los ficheros (el historial tiene identificadores antiguos que
+  gitleaks marca). `app/package-lock.json` pasa a versionarse.
+- `scripts/crear-repo-publico.sh`: repo local de un solo commit, con lista de rutas
+  excluidas, lista de patrones vetados, gitleaks y enlaces del README. No publica.
+
+### Verificado
+
+- `tsc --noEmit` y `vite build` del panel (modo demo, base `/cira/`).
+- Chat y llamada con API simulada en Playwright, claro y oscuro: conversación con
+  herramientas, aviso, casilla y error de Turnstile con icono y texto (Turnstile real
+  bloqueado por la red del entorno). Capturas en `docs/capturas/fase7/`.
+- `npm test`, `scripts/test-cira.mjs` (11 grupos) y la batería de inyección en modo
+  servidor (17/17); `wrangler deploy --dry-run` del Worker.
+- `empaquetar.sh` con un `.env.demo` de prueba y `crear-repo-publico.sh` hasta el commit
+  único (135 ficheros, sin coincidencias vetadas, gitleaks limpio).
+
+### Pendiente
+
+Del dueño: acceso a la web de Firebase (o copiar el paquete y desplegar), dominio,
+llamada real (fija los dominios de la CSP y la latencia), grabar el vídeo, decidir
+licencia, nombre del repo y publicarlo. Sin probar: llamada real con el SDK de Vapi.
+
+---
+
 ## Sesión 2026-12-18 · Backend de demo en Cloudflare Workers (fase 5, sin desplegar)
 
 Objetivo: preparar el backend de la demo pública en Cloudflare Workers Free contra
