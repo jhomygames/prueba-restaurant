@@ -165,7 +165,7 @@ que Cira responde.
   minutos y solo vale para el asistente Cira y el dominio del dueño.
 - Turnstile antes de emitirlo.
 - Cuotas por IP y un presupuesto global de minutos.
-- Llamadas de 3 minutos como máximo y cuelgue tras 20 s de silencio.
+- Llamadas de 5 minutos como máximo (antes 3; cambiado por el dueño el 2026-12-18) y cuelgue tras 20 s de silencio.
 - Secreto obligatorio en las herramientas.
 - El crédito prepagado sin recarga es el tope final.
 

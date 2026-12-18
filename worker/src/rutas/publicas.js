@@ -13,9 +13,9 @@ const guardianDe = (env) => env.GUARDIAN.get(env.GUARDIAN.idFromName("global"));
 
 function opcionesVoz(env) {
   return {
-    segundosMax: entero(env.VOZ_SEGUNDOS_MAX, 180),
+    segundosMax: entero(env.VOZ_SEGUNDOS_MAX, 300),
     minutosTotal: entero(env.VOZ_MINUTOS_TOTAL, 50),
-    minutosDia: entero(env.VOZ_MINUTOS_DIA, 9),
+    minutosDia: entero(env.VOZ_MINUTOS_DIA, 10),
     simultaneas: entero(env.VOZ_LLAMADAS_SIMULTANEAS, 2),
     porIpDia: entero(env.VOZ_LLAMADAS_IP_DIA, 3),
   };

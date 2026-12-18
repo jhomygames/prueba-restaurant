@@ -89,7 +89,7 @@ t("herramientas: formatos Anthropic y Vapi", () => {
 t("asistente: topes, modelo y nada del cliente en el prompt", () => {
   const a = construirAsistente({ filas, urlWorker: "https://w.example/", secretoHerramientas: "s" });
   assert.equal(a.model.model, "claude-haiku-5-5");
-  assert.equal(a.maxDurationSeconds, 180); assert.equal(a.silenceTimeoutSeconds, 20);
+  assert.equal(a.maxDurationSeconds, 300); assert.equal(a.silenceTimeoutSeconds, 20);
   assert.equal(a.artifactPlan.recordingEnabled, false);
   assert.equal(a.server.url, "https://w.example/vapi/eventos");
   assert.equal(a.model.tools[0].server.url, "https://w.example/vapi/tools");

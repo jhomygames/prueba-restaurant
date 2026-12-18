@@ -34,13 +34,13 @@ VAPI_ASSISTANT_ID = "455daeca-8188-408c-8875-c5481b044094"  # asistente Cira (no
 # 50 min ≈ 5-6,5 $ a 0,10-0,13 $/min, con margen para llamadas rechazadas y
 # redondeos. Es un total, no se renueva cada mes; si se recarga Vapi, se sube.
 VOZ_MINUTOS_TOTAL = "50"
-# Tope diario (3 llamadas de 3 min) para que un pico no gaste todo de golpe.
-VOZ_MINUTOS_DIA = "9"
+# Tope diario (2 llamadas de 5 min) para que un pico no gaste todo de golpe.
+VOZ_MINUTOS_DIA = "10"
 VOZ_LLAMADAS_SIMULTANEAS = "2"
 VOZ_LLAMADAS_IP_DIA = "3"
 # Duración máxima que se asume por llamada al reservar presupuesto (la impone
 # el propio asistente con maxDurationSeconds; aquí solo se cuenta).
-VOZ_SEGUNDOS_MAX = "180"
+VOZ_SEGUNDOS_MAX = "300"
 # Simulador de texto (Claude Haiku 5.5)
 SIM_TURNOS_IP_HORA = "40"
 SIM_TURNOS_DIA = "400"

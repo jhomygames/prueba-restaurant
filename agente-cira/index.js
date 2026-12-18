@@ -14,6 +14,7 @@ export { TOPES, comprobarTope, registrarUso } from "./limites.js";
 export { construirConocimiento, codigoAlergeno, TOPES_CONOCIMIENTO } from "./conocimiento.js";
 export { construirPrompt, primerMensaje, CANARIO, VERSION_PROMPT } from "./prompt.js";
 export { construirAsistente, cuerpoActualizacion, PERFILES, MODELO, VOZ_POR_DEFECTO } from "./asistente.js";
+export { TRADUCCION, traducirParaAgente } from "./traduccion.js";
 
 /**
  * Prompt del canal de texto (simulador de llamada y WhatsApp simulado), a

@@ -14,7 +14,7 @@
  *  - Herramientas en Cloudflare Workers (sin arranque en frío).
  *
  * Decisiones anti-abuso que no puede cambiar el navegador:
- *  - 3 minutos como máximo y cuelgue tras 20 s de silencio.
+ *  - 5 minutos como máximo y cuelgue tras 20 s de silencio.
  *  - Sin grabación; sin análisis ni resumen posterior (cuestan dinero).
  *  - El prompt no interpola ninguna variable del cliente (solo {{now}}).
  *  - Mensajes al navegador reducidos a lo imprescindible para pintar la llamada
@@ -117,13 +117,16 @@ export function construirAsistente({ filas, urlWorker, secretoHerramientas, perf
     firstMessageMode: "assistant-speaks-first",
     model,
     voice: { ...VOZ_POR_DEFECTO, ...voz },
-    transcriber: p.transcriber,
+    // Deepgram Nova-3 admite keyterm: ayuda a reconocer el nombre del local y de Cira.
+    transcriber: p.transcriber.provider === "deepgram" && p.transcriber.model === "nova-3"
+      ? { ...p.transcriber, keyterm: ["Cira", filas?.restaurante?.nombre].filter(Boolean) }
+      : p.transcriber,
     startSpeakingPlan: p.startSpeakingPlan,
     // Corte rápido cuando el visitante habla encima. Una palabra (y no cero)
     // para que un «ajá» o un ruido no la interrumpa; María usaba dos.
     stopSpeakingPlan: { numWords: 1, voiceSeconds: 0.2, backoffSeconds: 1 },
     backgroundDenoisingEnabled: true,
-    maxDurationSeconds: 180,
+    maxDurationSeconds: 300,
     silenceTimeoutSeconds: 20,
     endCallMessage: "Gracias por probar Cira. ¡Hasta pronto!",
     // Eventos de servidor: los recibe el Worker en /vapi/eventos.

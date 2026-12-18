@@ -297,7 +297,7 @@ export const LlamadaWeb: React.FC<Props> = ({ isOpen, onClose, onTerminada, onAb
                         Es un restaurante <strong>ficticio</strong>: no digas tu nombre completo, tu teléfono ni datos de
                         salud reales. Las reservas se borran cada noche.
                       </li>
-                      <li>La llamada dura como máximo 3 minutos. Puedes colgar cuando quieras.</li>
+                      <li>La llamada dura como máximo 5 minutos. Puedes colgar cuando quieras.</li>
                     </ul>
                   </div>
 

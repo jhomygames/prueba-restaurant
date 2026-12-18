@@ -14,16 +14,19 @@
  * El navegador solo manda texto: nunca resultados de herramientas. El bucle de
  * herramientas ocurre entero aquí. Exige login: el restaurante sale del JWT.
  *
- * Diferencia con el Worker: aquí no hay Guardian (cuotas, topes por
- * conversación) ni la validación de agente-cira; este servidor no es público.
+ * Usa el mismo agente que la demo pública (agente-cira/): prompt con el
+ * conocimiento del local leído de la base, las herramientas reducidas de Cira
+ * y validar() antes de tocar nada. Diferencia con el Worker: aquí no hay
+ * Guardian (cuotas, topes por conversación); este servidor no es público.
  */
 
 const express = require("express");
 const Anthropic = require("@anthropic-ai/sdk");
-const { tools } = require("../config/tools");
 const agente = require("../services/agente");
-const { buildVoiceSystemPrompt } = require("../config/voicePrompt");
+const db = require("../services/supabaseClient");
 const { requireAuth } = require("./auth");
+// agente-cira es ESM sin dependencias: require() de ESM funciona desde Node 22.12.
+const { promptTexto, paraAnthropic, validar, traducirParaAgente } = require("../../agente-cira/index.js");
 
 const router = express.Router();
 
@@ -34,13 +37,36 @@ const AGENT_MODEL = process.env.CIRA_MODEL || "claude-haiku-5-5";
 const MAX_RONDAS = 4;
 const MAX_MENSAJES = 30;
 const MAX_CARACTERES = 800;
-// En el simulador no hay número entrante: teléfono ficticio fijo.
-const TELEFONO_SIMULADO = "+34600000000";
 
 router.use("/api/sim", requireAuth);
 
-function anthropicTools() {
-  return tools.map((t) => ({ name: t.name, description: t.description, input_schema: t.parameters }));
+/** Filas que necesita agente-cira para el prompt, del restaurante de la sesión. */
+async function cargarFilas(restaurante) {
+  const ctx = restaurante.ctx;
+  const [fila, carta, turnos, infoLocal] = await Promise.all([
+    db.listar({ restaurante: null }, "restaurantes", { filtros: { slug: restaurante.slug }, limite: 1 }).then((f) => f[0] || null),
+    db.listar(ctx, "carta", { filtros: { disponible: true }, orden: "orden.asc" }),
+    db.listar(ctx, "turnos", { filtros: { activo: true }, orden: "hora_inicio.asc" }),
+    db.listar(ctx, "info_local", { orden: "orden.asc" }),
+  ]);
+  return { restaurante: fila || { nombre: restaurante.nombre }, carta, turnos, infoLocal };
+}
+
+/** Valida y ejecuta una herramienta de Cira contra agente.js. */
+async function ejecutar(nombre, input, restaurante) {
+  const v = validar(nombre, input, { zona: restaurante.zonaHoraria || "Europe/Madrid" });
+  if (v.sospechoso) console.warn(`[callSim] argumentos sospechosos en ${nombre}`);
+  if (!v.ok) {
+    if (v.grupoGrande) {
+      await agente
+        .ejecutar("transfer_to_human", { reason: `grupo_grande: ${v.personas || "10+"} personas` }, { restaurante, channel: "simulador" })
+        .catch((err) => console.error("[callSim] aviso de grupo grande fallido:", err.message));
+    }
+    return { ok: false, codigo: v.codigo, mensaje: v.mensaje };
+  }
+  const t = traducirParaAgente(nombre, v.args);
+  if (!t) return { ok: false, codigo: "HERRAMIENTA_DESCONOCIDA", mensaje: "Eso no lo puedo hacer." };
+  return agente.ejecutar(t[0], t[1], { restaurante, channel: "simulador" });
 }
 
 function sanearMensajes(mensajes) {
@@ -64,14 +90,14 @@ router.post("/api/sim/turno", async (req, res) => {
 
   const usadas = [];
   try {
-    const system = buildVoiceSystemPrompt(TELEFONO_SIMULADO, req.restaurant.nombre, { zona: req.restaurant.zonaHoraria });
+    const system = promptTexto(await cargarFilas(req.restaurant));
 
     for (let ronda = 0; ronda < MAX_RONDAS; ronda++) {
       const r = await anthropic.messages.create({
         model: AGENT_MODEL,
-        max_tokens: 2048,
+        max_tokens: 1024,
         system,
-        tools: anthropicTools(),
+        tools: paraAnthropic(),
         messages: historial,
       });
 
@@ -85,16 +111,9 @@ router.post("/api/sim/turno", async (req, res) => {
       const resultados = [];
       for (const c of llamadas) {
         const args = { ...c.input };
-        if (c.name === "create_reservation" || c.name === "cancel_reservation") {
-          args.customer_phone = args.customer_phone || TELEFONO_SIMULADO;
-        }
         let resultado;
         try {
-          resultado = await agente.ejecutar(c.name, args, {
-            customer_phone: TELEFONO_SIMULADO,
-            restaurante: req.restaurant,
-            channel: "simulador",
-          });
+          resultado = await ejecutar(c.name, args, req.restaurant);
         } catch (err) {
           console.error(`[callSim] ${c.name} falló:`, err.message);
           resultado = { ok: false, codigo: "ERROR_SISTEMA", mensaje: "Ha fallado el sistema de reservas." };

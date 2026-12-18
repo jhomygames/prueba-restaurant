@@ -74,7 +74,7 @@ async function eventos({ request, env }) {
   const { message: m = {} } = await leerJson(request);
   const call = m.call || {};
   const guardian = guardianDe(env);
-  const segundosMax = entero(env.VOZ_SEGUNDOS_MAX, 180);
+  const segundosMax = entero(env.VOZ_SEGUNDOS_MAX, 300);
 
   if (m.type === "status-update" && m.status === "in-progress") {
     const controlUrl = call.monitor?.controlUrl;
@@ -110,7 +110,7 @@ async function tools({ request, env }) {
   if (!Array.isArray(lista) || lista.length === 0) return error(400, "sin_herramientas");
 
   const callId = m.call?.id;
-  const activa = await guardianDe(env).llamadaActiva(callId, entero(env.VOZ_SEGUNDOS_MAX, 180));
+  const activa = await guardianDe(env).llamadaActiva(callId, entero(env.VOZ_SEGUNDOS_MAX, 300));
   const responder = (resultados) => json({ results: resultados });
 
   if (!activa) {

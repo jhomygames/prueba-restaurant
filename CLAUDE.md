@@ -27,8 +27,10 @@ de este repo debe leer ni escribir datos de un restaurante real.
   Rincón (fase 2). El asistente «Cira» y su guion definitivo son la fase 6
   (`agente-cira/`).
 - **Chat de texto** (`POST /api/sim/turno`, mismo contrato en `src/routes/callSim.js` y
-  en el Worker): el visitante hace de cliente y Cira responde con `agente.js`, el mismo
-  código que la voz, con Claude Haiku 5.5 (`CIRA_MODEL`). El panel lo llama con
+  en el Worker): el visitante hace de cliente y Cira responde con el guion de
+  `agente-cira/` (conocimiento del local desde la base, herramientas reducidas y
+  `validar()`, traducidas a `agente.js` con `traducirParaAgente`), igual que la voz, con
+  Claude Haiku 5.5 (`CIRA_MODEL`). El panel lo llama con
   `api.simTurno` (`CallSimulator.tsx`). La llamada web es `LlamadaWeb.tsx` (solo con
   `VITE_DEMO=1`): aviso de privacidad y consentimiento antes de Turnstile y micrófono.
 - **Escaparate** (fase 7): `escaparate/` empaqueta el panel para `/cira` de la web del
@@ -48,7 +50,7 @@ src/
     auth.js                 login JWT, requireAuth (el tenant sale SIEMPRE del token)
     staffApi.js             CRUD del panel: mesas, plantas, decoraciones, reservas, carta, clientes
     settingsApi.js          datos del local, horario (turnos) y agente de Vapi
-    callSim.js              chat de texto con Cira, /api/sim/turno (Claude + agente.js)
+    callSim.js              chat de texto con Cira, /api/sim/turno (agente-cira + agente.js)
     vapiTools.js            herramientas de la voz
   services/
     supabaseClient.js       acceso a datos; el restaurante es obligatorio en cada consulta

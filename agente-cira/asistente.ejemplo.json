@@ -329,7 +329,11 @@
   "transcriber": {
     "provider": "deepgram",
     "model": "nova-3",
-    "language": "es"
+    "language": "es",
+    "keyterm": [
+      "Cira",
+      "Bomakafe"
+    ]
   },
   "startSpeakingPlan": {
     "waitSeconds": 0.4,
@@ -348,7 +352,7 @@
     "backoffSeconds": 1
   },
   "backgroundDenoisingEnabled": true,
-  "maxDurationSeconds": 180,
+  "maxDurationSeconds": 300,
   "silenceTimeoutSeconds": 20,
   "endCallMessage": "Gracias por probar Cira. ¡Hasta pronto!",
   "server": {
