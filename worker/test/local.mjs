@@ -61,6 +61,16 @@ async function proximaFechaAbierta(token) {
   throw new Error("sin día abierto");
 }
 
+console.log("\nSalud");
+{
+  const r = await fetch(`${BASE}/health?comprobar=1`);
+  const d = await r.json();
+  ok(r.status === 200 && d.supabaseResponde === "ok", "/health?comprobar=1 → Supabase responde", d);
+  ok(!JSON.stringify(d).includes("eyJ") && !JSON.stringify(d).includes("sb_secret"), "/health no devuelve claves");
+  const sin = await (await fetch(`${BASE}/health`)).json();
+  ok(!("supabaseResponde" in sin), "/health sin ?comprobar no toca Supabase");
+}
+
 console.log("\nCORS");
 {
   let r = await fetch(BASE + "/api/tables", { method: "OPTIONS", headers: { Origin: ORIGEN, "Access-Control-Request-Method": "GET" } });
@@ -223,9 +233,10 @@ console.log("\nWebhooks de Vapi");
   ok(/LLAMADA_NO_AUTORIZADA/.test(a.datos.results[0].result), "herramientas tras colgar → no autorizada");
 }
 
-// Para probar concurrencia y cuota por IP, .dev.vars sube VOZ_MINUTOS_MES:
-// con los 70 minutos reales el reparto diario (≈ 5 min/día) deja una sola
-// llamada en vuelo y nunca se llegaría a «ocupado».
+// Para probar concurrencia y cuota por IP, .dev.vars sube VOZ_MINUTOS_TOTAL y
+// VOZ_MINUTOS_DIA: con los topes reales (10 min al día, 300 s reservados por
+// llamada) solo caben dos llamadas al día y la prueba de «ocupado» dependería
+// de lo gastado antes.
 console.log("\nCuotas de voz");
 {
   // Ya se gastó 1 llamada de esta IP (límite 3/día) y hay 0 en vuelo.

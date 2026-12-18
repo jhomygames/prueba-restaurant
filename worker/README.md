@@ -81,7 +81,64 @@ Lo que **no** se puede probar en local: la llamada real de Vapi (colgar por
 `controlUrl` y la reescritura del prompt fallan por red, y lo registran), el
 Turnstile real y el simulador sin `ANTHROPIC_API_KEY`.
 
-## Pasos del dueño para el sábado
+## Despliegue y primera llamada (orden vigente, 2026-12-19)
+
+Ninguna clave se escribe en un chat ni en el repo. Las que elige una persona se
+pegan en el panel de Cloudflare; las aleatorias se generan y se pasan por
+tubería a `wrangler secret put`, sin mostrarse nunca en pantalla.
+
+1. **Primer despliegue sin claves** (en `worker/`): `npm install`,
+   `npx wrangler login`, `npm run deploy`. Apuntar la URL
+   (`https://cira-demo.<cuenta>.workers.dev`), ponerla en `WORKER_URL` de
+   `wrangler.toml` y volver a desplegar. `…/health` responde con todo en `false`.
+2. **Clave de Supabase, desde el panel**: en Supabase, proyecto *cira* →
+   *Project Settings* (rueda dentada) → *API Keys* → bloque *Secret keys* →
+   *Add new secret key* con nombre `cira-worker` → copiar el valor
+   `sb_secret_…` con el botón de copiar. En Cloudflare: *Workers & Pages* →
+   `cira-demo` → *Settings* → *Variables and Secrets* → *Add* → tipo
+   **Secret**, nombre `SUPABASE_SERVICE_KEY`, pegar el valor → *Deploy*.
+   Igual con `SUPABASE_URL` = `https://tzcvjpzqkeipysgajida.supabase.co`
+   (no es secreta, pero va junto a la clave). Un `wrangler deploy` posterior no
+   borra los secretos guardados así.
+3. **Comprobar**: `…/health?comprobar=1` debe decir `"supabase": true` y
+   `"supabaseResponde": "ok"` (lee el restaurante Bomakafe de verdad; nunca
+   devuelve valores).
+4. **Secretos aleatorios** (en `worker/`, no se ven):
+   ```bash
+   openssl rand -base64 48 | npx wrangler secret put DEMO_JWT_SECRET
+   umask 077; openssl rand -hex 32 > ../.cira-webhook-secret
+   npx wrangler secret put VAPI_WEBHOOK_SECRET < ../.cira-webhook-secret
+   ```
+   `.cira-webhook-secret` está en `.gitignore`; se borra tras conectar Vapi.
+5. **Vapi y Turnstile, desde el panel de Cloudflare** (como en el paso 2):
+   `VAPI_PRIVATE_KEY` (Vapi → *Org Settings → API Keys*, la privada),
+   `VAPI_ORG_ID` (Vapi → *Org Settings*) y `TURNSTILE_SECRET_KEY` (Cloudflare
+   → *Turnstile → Add widget*, modo *Managed*, hostname `localhost` para la
+   primera prueba; la *site key* es pública y va al panel).
+   `…/health` debe quedar con todo en `true` salvo `simulador`.
+6. **Conectar Cira en Vapi** (desde la raíz del repo; `.env` está ignorado):
+   pegar `VAPI_PRIVATE_KEY=…` en `.env` con un editor y lanzar
+   ```bash
+   CIRA_ASSISTANT_ID=455daeca-8188-408c-8875-c5481b044094 \
+   CIRA_WORKER_URL=https://cira-demo.<cuenta>.workers.dev \
+   CIRA_VAPI_SECRET="$(cat .cira-webhook-secret)" \
+   node scripts/cira-vapi.mjs actualizar --si
+   ```
+   Al terminar relee el asistente (`verificar`) y debe marcar ✔ en 300 s,
+   20 s de silencio, grabación `false`, Server URL y herramientas del Worker
+   con secreto. Si algo sale ✖, no se llama. Después: `rm .cira-webhook-secret`.
+7. **Primera llamada corta**: en `app/`, crear `.env.local` con
+   `VITE_DEMO=1`, `VITE_API_BASE=<WORKER_URL>` y
+   `VITE_TURNSTILE_SITE_KEY=<site key>`; `npm install && npm run dev` y abrir
+   `http://localhost:5173` (está en `ALLOWED_ORIGINS`). Llamada de menos de un
+   minuto; después `node scripts/cira-vapi.mjs latencia <callId>`.
+   Desde el botón «Talk» del panel de Vapi la llamada **se corta sola**: no
+   lleva ticket y el Worker la cuelga por diseño.
+8. Al publicar en Firebase: quitar `localhost` de `TURNSTILE_HOSTNAMES`, de
+   `ALLOWED_ORIGINS` y del widget, y añadir los dominios de la web.
+
+## Pasos del dueño para el sábado (referencia original)
+
 
 Orden pensado para no bloquearse. Ninguna clave se pega en el chat ni en el repo:
 van con `wrangler secret put` o en los paneles de cada servicio.

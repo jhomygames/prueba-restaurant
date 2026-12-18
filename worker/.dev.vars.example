@@ -12,7 +12,7 @@ VAPI_ASSISTANT_ID=asistente-cira-local
 VAPI_WEBHOOK_SECRET=secreto-webhook-local
 WORKER_URL=http://127.0.0.1:8787
 # Presupuesto alto para que las pruebas de concurrencia no choquen con los
-# topes reales (50 min en total, 9 al día).
+# topes reales (50 min en total, 10 al día; ver wrangler.toml).
 VOZ_MINUTOS_TOTAL=100000
 VOZ_MINUTOS_DIA=100000
 # ANTHROPIC_API_KEY=   (opcional: sin ella el simulador responde 503)

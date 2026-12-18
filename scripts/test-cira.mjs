@@ -7,7 +7,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import {
-  validar, construirConocimiento, construirAsistente, cuerpoActualizacion, paraAnthropic, paraVapi,
+  validar, construirConocimiento, construirAsistente, cuerpoActualizacion, revisarAsistente, paraAnthropic, paraVapi,
   codigoAlergeno, ALERGENOS, promptTexto,
 } from "../agente-cira/index.js";
 import { analizarLatencia } from "../agente-cira/latencia.js";
@@ -99,6 +99,20 @@ t("asistente: topes, modelo y nada del cliente en el prompt", () => {
   const p = cuerpoActualizacion({ filas, urlWorker: "https://w.example", secretoHerramientas: "s" });
   assert.deepEqual(Object.keys(p), ["model"]); assert.equal(p.model.provider, "anthropic");
   assert.throws(() => construirAsistente({ filas, urlWorker: "http://inseguro", secretoHerramientas: "s" }));
+});
+
+t("verificar: el asistente generado cumple los topes y detecta los defectos de Vapi", () => {
+  const a = construirAsistente({ filas, urlWorker: "https://w.example", secretoHerramientas: "s" });
+  assert.equal(revisarAsistente(a, "https://w.example/").ok, true);
+  // Valores por defecto de Vapi (10 min, grabación activada, sin server): no pasa.
+  const porDefecto = { ...a, maxDurationSeconds: 600, artifactPlan: { recordingEnabled: true }, server: undefined };
+  const r = revisarAsistente(porDefecto, "https://w.example");
+  assert.equal(r.ok, false);
+  assert.deepEqual(r.filas.filter((f) => !f[2]).map((f) => f[0]), ["Duración máxima", "Grabación", "Server URL", "Secreto en Server URL"]);
+  // Herramientas sin secreto o apuntando a otro sitio: no pasa.
+  const otra = { ...a, model: { ...a.model, tools: a.model.tools.map((t) => (t.server ? { ...t, server: { url: "https://otro.example/vapi/tools" } } : t)) } };
+  assert.equal(revisarAsistente(otra, "https://w.example").ok, false);
+  assert.equal(revisarAsistente(a, "").ok, false);
 });
 
 t("prompt de texto sin plantillas de Vapi", () => {

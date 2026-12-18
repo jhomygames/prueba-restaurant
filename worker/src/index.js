@@ -5,7 +5,7 @@
  *               sesión de demo en Authorization, Turnstile y cuotas.
  *   /vapi/*     webhooks de Vapi (herramientas y eventos de llamada), de
  *               servidor a servidor, con secreto compartido.
- *   /health     qué está configurado (nunca valores).
+ *   /health     qué está configurado (nunca valores); ?comprobar=1 lee Supabase.
  *   cron        reinicio nocturno de los datos de la demo.
  *
  * Datos: Supabase Free (proyecto solo de demo) por PostgREST, con los mismos
@@ -65,8 +65,30 @@ const VAPI = compilar(rutasVapi);
 
 const guardianDe = (env) => env.GUARDIAN.get(env.GUARDIAN.idFromName("global"));
 
-function salud(env) {
+/**
+ * Con ?comprobar=1 hace además una lectura real del restaurante de demo en
+ * Supabase (una fila, por clave primaria), para saber que la URL y la clave
+ * secreta funcionan sin tener que entrar en la demo. Nunca devuelve valores.
+ */
+async function comprobarSupabase(env) {
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_KEY) return "sin_configurar";
+  try {
+    // Sin caché: la idea es comprobar la conexión de ahora.
+    registry.invalidar();
+    const local = await Promise.race([
+      registry.porSlug(env.DEMO_RESTAURANTE),
+      new Promise((_, no) => setTimeout(() => no(new Error("tiempo agotado")), 5000)),
+    ]);
+    return local ? "ok" : "sin_restaurante_demo";
+  } catch (err) {
+    console.error("[health] Supabase no responde:", err && err.message);
+    return "error";
+  }
+}
+
+async function salud(env, url) {
   const hay = (k) => Boolean(env[k]);
+  const extra = url.searchParams.get("comprobar") === "1" ? { supabaseResponde: await comprobarSupabase(env) } : {};
   return json({
     ok: true,
     demo: env.DEMO_RESTAURANTE,
@@ -79,6 +101,7 @@ function salud(env) {
       simulador: hay("ANTHROPIC_API_KEY"),
     },
     origenes: String(env.ALLOWED_ORIGINS || "").split(",").filter(Boolean).length,
+    ...extra,
   });
 }
 
@@ -197,7 +220,7 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
-    if (url.pathname === "/health") return salud(env);
+    if (url.pathname === "/health") return salud(env, url);
 
     if (url.pathname.startsWith("/api/")) return atenderApi(request, env, url);
 

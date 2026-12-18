@@ -13,7 +13,7 @@ export { validar, limpiarTexto, resolverFecha, LIMITES } from "./validacion.js";
 export { TOPES, comprobarTope, registrarUso } from "./limites.js";
 export { construirConocimiento, codigoAlergeno, TOPES_CONOCIMIENTO } from "./conocimiento.js";
 export { construirPrompt, primerMensaje, CANARIO, VERSION_PROMPT } from "./prompt.js";
-export { construirAsistente, cuerpoActualizacion, PERFILES, MODELO, VOZ_POR_DEFECTO } from "./asistente.js";
+export { construirAsistente, cuerpoActualizacion, revisarAsistente, PERFILES, MODELO, VOZ_POR_DEFECTO } from "./asistente.js";
 export { TRADUCCION, traducirParaAgente } from "./traduccion.js";
 
 /**

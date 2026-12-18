@@ -22,7 +22,9 @@ compatibility_flags = ["nodejs_compat"]
 ALLOWED_ORIGINS = "http://localhost:5173,http://127.0.0.1:5173"
 # Hostnames desde los que se acepta el widget de Turnstile (sin esquema),
 # separados por comas. Vacío = no se comprueba (solo para pruebas locales).
-TURNSTILE_HOSTNAMES = ""
+# «localhost» solo mientras dure la primera llamada de prueba desde el panel
+# local del dueño; se quita al publicar en Firebase (y del widget también).
+TURNSTILE_HOSTNAMES = "localhost"
 # Slug del restaurante ficticio que siembra supabase/seed-demo.sql.
 DEMO_RESTAURANTE = "bomakafe"
 # URL pública de este Worker (la da `wrangler deploy`). La usa la reescritura

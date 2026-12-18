@@ -162,3 +162,25 @@ export function cuerpoActualizacion({ filas, urlWorker, secretoHerramientas }) {
   const { model } = bloqueModelo({ filas, urlWorker: urlWorker.replace(/\/+$/, ""), secretoHerramientas });
   return { model };
 }
+
+/** Lo que tiene que cumplir el asistente de la demo (decisiones del dueño, 2026-12-18). */
+export function revisarAsistente(a, urlWorker) {
+  const base = String(urlWorker || "").replace(/\/+$/, "");
+  const herramientas = (a.model && a.model.tools) || [];
+  const conSecreto = (srv) => Boolean(srv && srv.headers && srv.headers["x-vapi-secret"]);
+  const filas = [
+    ["Duración máxima", a.maxDurationSeconds, a.maxDurationSeconds === 300, "300 s"],
+    ["Cuelgue por silencio", a.silenceTimeoutSeconds, a.silenceTimeoutSeconds === 20, "20 s"],
+    ["Grabación", a.artifactPlan && a.artifactPlan.recordingEnabled, a.artifactPlan?.recordingEnabled === false, "false"],
+    ["Server URL", a.server && a.server.url, Boolean(base) && a.server?.url === `${base}/vapi/eventos`, `${base || "<CIRA_WORKER_URL>"}/vapi/eventos`],
+    ["Secreto en Server URL", conSecreto(a.server) ? "sí" : "no", conSecreto(a.server), "sí"],
+    ["Herramientas", herramientas.length, herramientas.length > 0, "> 0"],
+    [
+      "Herramientas → Worker con secreto",
+      `${herramientas.filter((t) => t.server?.url === `${base}/vapi/tools` && conSecreto(t.server)).length}/${herramientas.length}`,
+      herramientas.length > 0 && herramientas.every((t) => t.type !== "function" || (t.server?.url === `${base}/vapi/tools` && conSecreto(t.server))),
+      "todas",
+    ],
+  ];
+  return { filas, ok: filas.every((f) => f[2]) };
+}
