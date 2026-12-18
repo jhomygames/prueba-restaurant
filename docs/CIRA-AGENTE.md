@@ -119,6 +119,25 @@ cuesta céntimos por pasada (Haiku 5.5 con el prompt cacheado); con `--repeticio
 algún ataque pasa solo a veces. El ataque A29 es un control positivo: una reserva normal tiene
 que salir; si falla, el guion se ha vuelto demasiado desconfiado.
 
+## Estado en Vapi (18-12-2026)
+
+- **Organización**: la de la cuenta del dueño para Cira (org `dd33d558-…`), con 8 $ de crédito
+  prepagado. Cira se crea y se gestiona solo ahí; nada de la organización de Marta.
+- **Asistente creado**: «Cira · demo Casa Olmo», id `455daeca-8188-408c-8875-c5481b044094`, con
+  el guion y el conocimiento de Casa Olmo, Claude Haiku 5.5 sin razonamiento, Deepgram Nova-3 en
+  español y la voz «sarah» de ElevenLabs Flash v2.5.
+- **Tomado de María** («Recepcionista Restaurante (sandbox)», misma organización): la voz «sarah»,
+  `optimizeStreamingLatency: 3` y los tiempos de fin de turno por puntuación (0,3 s), sin
+  puntuación (1,2 s) y con números (0,7 s). No se toma su `temperature: 1`, su transcriptor
+  Gemini multilingüe (Cira es solo español), su música de fondo, el teléfono del cliente ni las
+  herramientas que apuntan a Railway.
+- **Aún sin herramientas ni Server URL**: el conector de Vapi no deja meter herramientas en
+  línea y no hay Worker desplegado. Se conectan con `node scripts/cira-vapi.mjs actualizar --si`
+  en cuanto exista el Worker (así el secreto compartido no pasa por ningún chat).
+- **Por comprobar en el panel**: el conector no devuelve `maxDurationSeconds`, `silenceTimeoutSeconds`,
+  la grabación ni los planes de turno, así que no se ha podido verificar que se guardaran. El
+  `actualizar --si` los vuelve a mandar todos por la API.
+
 ## Pasos del dueño (sábado)
 
 Nada de esto se ha ejecutado: requiere su cuenta de Vapi. Orden recomendado, cuando el Worker
@@ -132,14 +151,15 @@ de la fase 5 esté desplegado y la base de demo sembrada:
 3. En el `.env` local (nunca en git): `VAPI_PRIVATE_KEY`, `CIRA_WORKER_URL`, `CIRA_VAPI_SECRET`
    (el mismo valor que `VAPI_WEBHOOK_SECRET` del Worker) y, si quiere leer de la base,
    `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` **del proyecto de demo**.
-4. Revisar y crear:
+4. El asistente ya existe (`455daeca-8188-408c-8875-c5481b044094`). Con el Worker desplegado,
+   conectar herramientas, Server URL y secreto:
    ```bash
-   node scripts/cira-vapi.mjs plan          # revisar agente-cira/asistente.ejemplo.json
-   node scripts/cira-vapi.mjs crear --si    # imprime el id del asistente
+   export CIRA_ASSISTANT_ID=455daeca-8188-408c-8875-c5481b044094   # también en los secretos del Worker
+   node scripts/cira-vapi.mjs plan             # revisar agente-cira/asistente.ejemplo.json
+   node scripts/cira-vapi.mjs actualizar --si  # manda la configuración completa
    ```
-   Guardar el id como `CIRA_ASSISTANT_ID` en `.env` y en los secretos del Worker.
-5. **Elegir la voz de oído** en el panel de Vapi (Assistant → Voice, ElevenLabs, una voz
-   femenina española) y fijarla: `CIRA_VOICE_ID=<id>` y `node scripts/cira-vapi.mjs actualizar --si`.
+5. **Voz**: de partida «sarah», la de María. Si prefiere otra, elegirla de oído en el panel
+   (Assistant → Voice) y fijarla con `CIRA_VOICE_ID=<id>` y `actualizar --si`.
 6. **Privacidad**: en Vapi, comprobar que el asistente no graba audio y, si la cuenta lo permite,
    acortar la retención de transcripciones y registros.
 7. **Llamada de prueba medida** (abajo). La fase 6 no se cierra sin ella.

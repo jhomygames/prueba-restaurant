@@ -6,7 +6,7 @@
  * cambian los datos del local (reinicio nocturno, ediciones del panel).
  *
  * Decisiones de latencia (objetivo: < 1,5-2 s desde que el visitante calla):
- *  - Claude Haiku 5.5, temperatura baja y respuestas cortas (maxTokens 250).
+ *  - Claude Haiku 5.5 sin razonamiento y respuestas cortas (maxTokens 250).
  *  - Conocimiento del local dentro del prompt: carta y horarios sin herramientas.
  *  - Fin de turno pensado para español (perfiles A/B/C para comparar en la
  *    llamada de prueba) y corte inmediato si el visitante interrumpe.
@@ -34,9 +34,15 @@ export const MODELO = { provider: "anthropic", model: "claude-haiku-5-5" };
 export const PERFILES = {
   // Deepgram Nova-3 en español + detector de fin de turno de Vapi
   // (el que Vapi recomienda para idiomas distintos del inglés).
+  // Los tiempos de transcriptionEndpointingPlan vienen de María (asistente
+  // «Recepcionista Restaurante (sandbox)»), que ya se probó con llamadas reales.
   A: {
     transcriber: { provider: "deepgram", model: "nova-3", language: "es" },
-    startSpeakingPlan: { waitSeconds: 0.3, smartEndpointingPlan: { provider: "vapi" } },
+    startSpeakingPlan: {
+      waitSeconds: 0.4,
+      smartEndpointingPlan: { provider: "vapi" },
+      transcriptionEndpointingPlan: { onPunctuationSeconds: 0.3, onNoPunctuationSeconds: 1.2, onNumberSeconds: 0.7 },
+    },
   },
   // Deepgram Flux multilingüe: el propio transcriptor decide el fin de turno.
   B: {
@@ -53,11 +59,11 @@ export const PERFILES = {
 export const VOZ_POR_DEFECTO = {
   provider: "11labs",
   model: "eleven_flash_v2_5",
-  // Rachel (la de siempre). Se cambia por una voz española eligiéndola de
-  // oído en el panel de Vapi y pasándola en CIRA_VOICE_ID.
-  voiceId: "21m00Tcm4TlvDq8ikWAM",
+  // «sarah», la voz que el dueño eligió para María. Se cambia con CIRA_VOICE_ID.
+  voiceId: "sarah",
   stability: 0.5,
   similarityBoost: 0.75,
+  optimizeStreamingLatency: 3,
 };
 
 /**
@@ -75,7 +81,9 @@ function bloqueModelo({ filas, urlWorker, secretoHerramientas }) {
     resumen,
     model: {
       ...MODELO,
-      temperature: 0.3,
+      // Sin razonamiento: cada turno empieza a hablar antes. Haiku 5.5 rechaza
+      // temperaturas distintas de la de serie, así que no se fija.
+      reasoningEffort: "none",
       maxTokens: 250,
       messages: [{ role: "system", content: prompt }],
       tools: paraVapi({ urlHerramientas: `${urlWorker}/vapi/tools`, secreto: secretoHerramientas }),
@@ -111,8 +119,9 @@ export function construirAsistente({ filas, urlWorker, secretoHerramientas, perf
     voice: { ...VOZ_POR_DEFECTO, ...voz },
     transcriber: p.transcriber,
     startSpeakingPlan: p.startSpeakingPlan,
-    // Corte inmediato cuando el visitante habla encima.
-    stopSpeakingPlan: { numWords: 0, voiceSeconds: 0.2, backoffSeconds: 1 },
+    // Corte rápido cuando el visitante habla encima. Una palabra (y no cero)
+    // para que un «ajá» o un ruido no la interrumpa; María usaba dos.
+    stopSpeakingPlan: { numWords: 1, voiceSeconds: 0.2, backoffSeconds: 1 },
     backgroundDenoisingEnabled: true,
     maxDurationSeconds: 180,
     silenceTimeoutSeconds: 20,

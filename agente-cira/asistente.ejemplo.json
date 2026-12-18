@@ -5,7 +5,7 @@
   "model": {
     "provider": "anthropic",
     "model": "claude-haiku-5-5",
-    "temperature": 0.3,
+    "reasoningEffort": "none",
     "maxTokens": 250,
     "messages": [
       {
@@ -321,9 +321,10 @@
   "voice": {
     "provider": "11labs",
     "model": "eleven_flash_v2_5",
-    "voiceId": "21m00Tcm4TlvDq8ikWAM",
+    "voiceId": "sarah",
     "stability": 0.5,
-    "similarityBoost": 0.75
+    "similarityBoost": 0.75,
+    "optimizeStreamingLatency": 3
   },
   "transcriber": {
     "provider": "deepgram",
@@ -331,13 +332,18 @@
     "language": "es"
   },
   "startSpeakingPlan": {
-    "waitSeconds": 0.3,
+    "waitSeconds": 0.4,
     "smartEndpointingPlan": {
       "provider": "vapi"
+    },
+    "transcriptionEndpointingPlan": {
+      "onPunctuationSeconds": 0.3,
+      "onNoPunctuationSeconds": 1.2,
+      "onNumberSeconds": 0.7
     }
   },
   "stopSpeakingPlan": {
-    "numWords": 0,
+    "numWords": 1,
     "voiceSeconds": 0.2,
     "backoffSeconds": 1
   },

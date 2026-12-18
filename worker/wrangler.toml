@@ -29,7 +29,7 @@ DEMO_RESTAURANTE = "casa-olmo"
 # del prompt de Cira para apuntar sus herramientas aquí.
 WORKER_URL = ""
 # Asistente de Vapi «Cira» (lo crea la fase 6). Vacío = la voz responde 503.
-VAPI_ASSISTANT_ID = ""
+VAPI_ASSISTANT_ID = "455daeca-8188-408c-8875-c5481b044094"  # asistente Cira (no es secreto)
 # Presupuesto de voz: minutos al mes (≈ 9 $ a 0,10-0,15 $/min) y reparto diario.
 VOZ_MINUTOS_MES = "70"
 VOZ_LLAMADAS_SIMULTANEAS = "2"
