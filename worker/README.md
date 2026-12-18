@@ -89,9 +89,10 @@ van con `wrangler secret put` o en los paneles de cada servicio.
 1. **Cloudflare** (gratis): crear la cuenta si no existe. En `worker/`:
    `npm install` y `npx wrangler login`.
 2. **Supabase de demo** (gratis, proyecto propio de la demo):
-   el proyecto `cira` ya existe. Si aún no tiene tablas, en *SQL Editor*
-   ejecutar `supabase/schema.sql` y después `supabase/seed-demo.sql`
-   (restaurante ficticio Bomakafe). Apuntar la
+   el proyecto ya existe y tiene cargados `supabase/schema.sql` y
+   `supabase/seed-demo.sql` (restaurante ficticio Bomakafe; se cargaron el
+   2026-12-18). Si hubiera que rehacerlo, se ejecutan esos dos ficheros en
+   *SQL Editor*, en ese orden. Apuntar la
    *Project URL* y la *secret key* (`sb_secret_…`, en *Settings → API Keys*).
 3. **Turnstile**: en el panel de Cloudflare, *Turnstile → Add widget*, modo
    *Managed*, hostnames: el dominio de Firebase (`<proyecto>.web.app` y
