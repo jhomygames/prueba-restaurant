@@ -2,8 +2,8 @@
 -- Cira · datos de demostración: «Bomakafe» (restaurante FICTICIO)
 --
 -- Todo lo de aquí es inventado: el restaurante, la dirección, la carta, los
--- clientes y las reservas. No contiene ningún dato del Rincón Venezolano ni de
--- ninguna persona real. Los teléfonos son de relleno y nunca se les escribe:
+-- clientes y las reservas. No contiene ningún dato de ninguna persona ni de
+-- ningún restaurante real. Los teléfonos son de relleno y nunca se les escribe:
 -- en la demo los avisos van a la tabla `mensajes_simulados`.
 --
 -- Define public.demo_reiniciar(), que borra y vuelve a sembrar SOLO el
@@ -231,6 +231,14 @@ do $$
 begin
   if exists (select 1 from pg_roles where rolname = 'service_role') then
     grant execute on function public.demo_reiniciar() to service_role;
+  end if;
+  -- Supabase da EXECUTE a anon y authenticated en cada función nueva por
+  -- privilegios por defecto: sin esto, cualquiera reiniciaría la demo por RPC.
+  if exists (select 1 from pg_roles where rolname = 'anon') then
+    revoke all on function public.demo_reiniciar() from anon;
+  end if;
+  if exists (select 1 from pg_roles where rolname = 'authenticated') then
+    revoke all on function public.demo_reiniciar() from authenticated;
   end if;
 end
 $$;
