@@ -98,13 +98,13 @@ const turnos = {
   ],
 };
 const settings = {
-  nombre: 'Casa Olmo', slug: 'demo', googleReviewUrl: '', staffWhatsApp: '',
+  nombre: 'Bomakafe', slug: 'demo', googleReviewUrl: '', staffWhatsApp: '',
   voz: { configured: true, assistantId: 'demo-assistant', telefono: '', apiKeyPropia: false, apiKeyMasked: '' },
   whatsapp: { configured: false, accountSid: '', from: '', authTokenMasked: '', webhookUrl: '' },
 };
 const session = {
   user: { email: 'demo@cira.app', nombre: 'Demo', rol: 'admin' },
-  restaurant: { slug: 'demo', nombre: 'Casa Olmo' },
+  restaurant: { slug: 'demo', nombre: 'Bomakafe' },
 };
 
 const rutas = {

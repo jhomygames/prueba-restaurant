@@ -27,8 +27,8 @@
  *   CIRA_VOICE_ID         voz de ElevenLabs elegida de oído (opcional)
  *   CIRA_PERFIL           A, B o C (opcional; por defecto A)
  *   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY   del proyecto de DEMO: si están,
- *       los datos se leen de la base; si no, de agente-cira/ejemplo/casa-olmo.json
- *   CIRA_SLUG             slug del restaurante ficticio (por defecto casa-olmo)
+ *       los datos se leen de la base; si no, de agente-cira/ejemplo/bomakafe.json
+ *   CIRA_SLUG             slug del restaurante ficticio (por defecto bomakafe)
  */
 
 import fs from "node:fs";
@@ -71,7 +71,7 @@ async function leerDatos() {
   if (fichero) return JSON.parse(fs.readFileSync(path.resolve(fichero), "utf8"));
   const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY } = process.env;
   if (SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY) {
-    const slug = process.env.CIRA_SLUG || "casa-olmo";
+    const slug = process.env.CIRA_SLUG || "bomakafe";
     const q = async (tabla, extra = "") => {
       const r = await fetch(`${SUPABASE_URL}/rest/v1/${tabla}?select=*&${extra}`, {
         headers: { apikey: SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}` },
@@ -90,8 +90,8 @@ async function leerDatos() {
     console.log(`Datos leídos de Supabase: ${carta.length} platos, ${turnos.length} turnos, ${infoLocal.length} respuestas.`);
     return { restaurante: rest, carta, turnos, infoLocal };
   }
-  console.log("Sin Supabase en el entorno: uso agente-cira/ejemplo/casa-olmo.json.");
-  return JSON.parse(fs.readFileSync(path.join(RAIZ, "agente-cira/ejemplo/casa-olmo.json"), "utf8"));
+  console.log("Sin Supabase en el entorno: uso agente-cira/ejemplo/bomakafe.json.");
+  return JSON.parse(fs.readFileSync(path.join(RAIZ, "agente-cira/ejemplo/bomakafe.json"), "utf8"));
 }
 
 function opcionesVoz() {

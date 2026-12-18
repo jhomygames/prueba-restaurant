@@ -1,12 +1,12 @@
 {
   "_origen": "Copia de supabase/seed-demo.sql (fase 3) para pruebas sin red. La fuente de verdad es la base.",
   "restaurante": {
-    "slug": "casa-olmo",
-    "nombre": "Casa Olmo",
+    "slug": "bomakafe",
+    "nombre": "Bomakafe",
     "zona_horaria": "Europe/Madrid",
     "direccion": "Calle de los Almendros, 14, Madrid",
     "telefono_publico": null,
-    "email": "hola@casaolmo.example"
+    "email": "hola@bomakafe.example"
   },
   "carta": [
     {
@@ -212,7 +212,7 @@
     },
     {
       "categoria": "Principales",
-      "nombre": "Hamburguesa Casa Olmo",
+      "nombre": "Hamburguesa Bomakafe",
       "descripcion": "Ternera, queso curado y salsa de mostaza en pan brioche con sésamo.",
       "precio": 14.5,
       "alergenos": [
@@ -456,7 +456,7 @@
     {
       "clave": "direccion",
       "pregunta": "¿Dónde está el restaurante?",
-      "respuesta": "En la calle de los Almendros, 14, en Madrid. Es una dirección de demostración: Casa Olmo es un restaurante ficticio.",
+      "respuesta": "En la calle de los Almendros, 14, en Madrid. Es una dirección de demostración: Bomakafe es un restaurante ficticio.",
       "orden": 10
     },
     {
@@ -564,7 +564,7 @@
     {
       "clave": "canales",
       "pregunta": "¿Cómo se reserva?",
-      "respuesta": "Con Cira, por la llamada o el chat de esta web. No hay teléfono público: Casa Olmo es un restaurante de demostración.",
+      "respuesta": "Con Cira, por la llamada o el chat de esta web. No hay teléfono público: Bomakafe es un restaurante de demostración.",
       "orden": 190
     }
   ]

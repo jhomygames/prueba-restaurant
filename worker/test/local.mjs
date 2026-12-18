@@ -85,7 +85,7 @@ let token;
   ok(a.estado === 403 && a.datos.error === "turnstile_invalido", "Turnstile inválido → 403", a.datos);
   const t = turnstile("sesion");
   a = await api("/api/demo/sesion", { metodo: "POST", cuerpo: { turnstileToken: t } });
-  ok(a.estado === 200 && a.datos.token && a.datos.restaurant.slug === "casa-olmo", "Turnstile válido → token de Casa Olmo", a.datos);
+  ok(a.estado === 200 && a.datos.token && a.datos.restaurant.slug === "bomakafe", "Turnstile válido → token de Bomakafe", a.datos);
   ok(a.cab.get("access-control-allow-origin") === ORIGEN, "la respuesta lleva CORS de su origen");
   ok(!a.cab.get("set-cookie"), "no se usan cookies");
   token = a.datos.token;
@@ -104,7 +104,7 @@ console.log("\nAPI del panel");
   a = await api("/api/tables", { token });
   ok(a.estado === 200 && Array.isArray(a.datos) && a.datos.length === 15, "15 mesas del plano sembrado", a.datos?.length);
   a = await api("/api/auth/me", { token });
-  ok(a.estado === 200 && a.datos.restaurant.nombre === "Casa Olmo", "/api/auth/me");
+  ok(a.estado === 200 && a.datos.restaurant.nombre === "Bomakafe", "/api/auth/me");
   for (const ruta of ["/api/floors", "/api/decorations", "/api/menu", "/api/customers", "/api/reservations", "/api/info-local", "/api/mensajes", "/api/settings"]) {
     a = await api(ruta, { token });
     ok(a.estado === 200, `GET ${ruta}`, a.datos);

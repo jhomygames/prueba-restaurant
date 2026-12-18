@@ -1,11 +1,10 @@
 # Caso de estudio · Cira, una recepcionista de voz para restaurantes
 
-*De un piloto real a una demo pública con tope de gasto. Julio-diciembre de 2026.*
+*De las primeras llamadas reales a una demo pública con tope de gasto. Julio-diciembre de 2026.*
 
 > Este documento no contiene datos de clientes: ni nombres, ni teléfonos, ni
-> grabaciones, ni identificadores de llamadas. El restaurante del piloto aparece
-> como «el restaurante piloto». La demo pública funciona sobre **Casa Olmo**, un
-> restaurante inventado.
+> grabaciones, ni identificadores de llamadas. La demo pública funciona sobre
+> **Bomakafe**, un restaurante inventado.
 
 ## En una frase
 
@@ -21,12 +20,9 @@ lo mismo: a qué hora abrís, si hay mesa para ocho, qué platos llevan gluten. 
 soluciones de reservas online no lo resuelven: buena parte de la clientela sigue
 llamando.
 
-## Fase 1 · El piloto real (julio-noviembre de 2026)
+## Fase 1 · Construir y probar con llamadas reales (julio-noviembre de 2026)
 
-Cira (entonces con otro nombre) atendió en pruebas el teléfono de un restaurante de
-cocina venezolana.
-
-**Arquitectura del piloto**
+**Arquitectura de la primera versión**
 
 - Voz con **Vapi** (transcripción, voz sintética y turnos de palabra) y un modelo de
   Claude decidiendo qué decir y qué herramienta usar.
@@ -34,18 +30,17 @@ cocina venezolana.
   anulación de reservas, carta con los 14 alérgenos y paso a una persona.
 - **Panel del equipo** en React: plano de mesas, agenda, carta y clientes. Las reservas
   que hacía la voz aparecían solas en el plano.
-- Datos primero en **Airtable** (rápido para validar con el equipo) y, desde agosto, en
-  **Supabase** (PostgreSQL), con aislamiento por restaurante obligatorio en cada
-  consulta.
+- Datos primero en **Airtable** (rápido para validar) y, desde agosto, en **Supabase**
+  (PostgreSQL), con aislamiento por restaurante obligatorio en cada consulta.
 
-### Tres cosas que enseñó el piloto
+### Tres cosas que enseñaron las llamadas reales
 
 **1. Un modelo de lenguaje promete lo que no ha comprobado.** En una llamada real, un
 cliente pidió mesa para 9 un viernes. La herramienta dijo que a las 22:00 no había
 sitio, y el agente ofreció las 21:00 *sin consultarlo*. Al intentar guardarla, falló.
 El cliente, con razón molesto, colgó sin reservar.
 
-El análisis mostró dos causas. La de fondo: la regla de sala que el restaurante daba
+El análisis mostró dos causas. La de fondo: la regla de sala que se daba
 por hecha («si un grupo desborda por una persona, se añade una silla») nunca se había
 programado, así que un grupo de 9 no cabía en ninguna mesa. La inmediata: el guion
 dejaba al modelo improvisar alternativas.
@@ -57,7 +52,7 @@ comprobado. Lo que se promete por teléfono es exactamente lo que se guarda.
 
 **2. Los huecos aparecen en los bordes.** Arreglado el caso de 9, quedaba uno: un grupo
 de exactamente 10 no cabía (mesa de 8 + 1 silla = 9) ni activaba el paso a una persona
-(que pedía *más de* 10). Se cerró con el restaurante bajando el umbral a «10 o más», con
+(que pedía *más de* 10). Se cerró bajando el umbral a «10 o más», con
 una prueba automática para 9, 10 y 11 personas.
 
 **3. Una migración a medias es peor que ninguna.** El paso de Airtable a Supabase se dio
@@ -67,16 +62,11 @@ Fallaban en silencio o escribían donde el panel no miraba. Lo descubrió una au
 completa del código en diciembre; desde entonces el esquema de la base está versionado
 en el repo y el código antiguo se retiró entero, no a medias.
 
-### Cierre ordenado
+### Antes de publicar
 
-En diciembre el proyecto cambió de rumbo: de producto para un local a pieza de
-portafolio. La instalación del piloto se da de baja en orden (agente de voz, flujos de
-automatización, servidor y número de teléfono) y sus datos, que eran de prueba, no pasan
-a la demo. Antes de hacer público el código se revisó todo el historial de git en busca
-de secretos (ninguna credencial real), se rotan las claves y el código se publica en un
-repositorio nuevo, con un único commit limpio.
-
-<!-- REVISAR antes de publicar: confirmar que el apagado y la rotación ya se hicieron y pasar estas frases a pasado. -->
+Antes de hacer público el código se revisó todo el historial de git en busca de secretos
+(ninguna credencial real), se rotan las claves y el código se publica en un repositorio
+nuevo, con un único commit limpio.
 
 ## Fase 2 · La demo pública (diciembre de 2026)
 
@@ -110,8 +100,8 @@ Navegador (web del autor, /cira)
 
 ### Lo que se reutilizó y lo que no
 
-El motor de reservas (`src/services/agente.js` y `repo/`) es el mismo del piloto, con
-sus reglas de sala y sus pruebas. El Worker de la demo lo importa tal cual. Se
+El motor de reservas (`src/services/agente.js` y `repo/`) es el mismo de la primera
+versión, con sus reglas de sala y sus pruebas. El Worker de la demo lo importa tal cual. Se
 retiraron Airtable, el WhatsApp real, los recordatorios por SMS, n8n y Make: en la demo,
 los mensajes que se habrían enviado al cliente aparecen en una bandeja.
 

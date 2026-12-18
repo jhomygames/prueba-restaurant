@@ -7,7 +7,7 @@ y su URL va en `VITE_VIDEO_URL`.
 **Requisitos antes de grabar** (dependen de pasos del dueño):
 
 - Identidad visual cerrada y aprobada (fase 4) y plano rediseñado.
-- Worker desplegado, Supabase de demo con Casa Olmo recién reiniciado y asistente Cira
+- Worker desplegado, Supabase de demo con Bomakafe recién reiniciado y asistente Cira
   creado en Vapi (fases 5 y 6). La llamada tiene que ser **real**, no montada.
 - Modo claro, ventana a 1440 × 900, zoom del navegador al 100 %, sin extensiones ni
   pestañas a la vista. Grabar audio del sistema y del micrófono en pistas separadas.
@@ -18,7 +18,7 @@ y su URL va en `VITE_VIDEO_URL`.
 | # | Tiempo | Imagen | Audio / rótulo |
 |---|---|---|---|
 | 1 | 0:00-0:06 | Símbolo de Cira sobre crema; aparece el wordmark | Rótulo: **«Cira. La recepcionista que nunca deja sonar el teléfono.»** Música suave, sin voz |
-| 2 | 0:06-0:14 | Plano de Casa Olmo con un turno de cena a medias, mesas ocupadas y reservadas | Voz en off (autor): «Un viernes a las nueve, nadie en sala puede coger el teléfono. Cira sí.» |
+| 2 | 0:06-0:14 | Plano de Bomakafe con un turno de cena a medias, mesas ocupadas y reservadas | Voz en off (autor): «Un viernes a las nueve, nadie en sala puede coger el teléfono. Cira sí.» |
 | 3 | 0:14-0:20 | Clic en **Llamar a Cira** → aviso de privacidad → se marca la casilla → Turnstile → permiso del micrófono | Rótulo pequeño: «Antes de hablar, el visitante sabe adónde va su voz.» |
 | 4 | 0:20-0:50 | Llamada real con la transcripción en pantalla. Guion orientativo del cliente: «Hola, quería mesa para mañana a las nueve, somos cuatro.» → Cira comprueba y pregunta el nombre → «Lucía. Una de nosotras es celíaca.» → Cira lo anota, confirma en voz alta todos los datos y da el código | Audio de la llamada, sin música. Rótulos breves cuando Cira usa una herramienta: «consulta la agenda real», «guarda la reserva» |
 | 5 | 0:50-0:58 | Se cierra el modal: la reserva aparece en el plano y en la agenda con la nota de alergia; se abre la bandeja con la confirmación que se habría enviado | Voz en off: «La reserva está en el plano del equipo al momento, con la alergia anotada.» |

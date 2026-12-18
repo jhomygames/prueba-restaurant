@@ -6,13 +6,13 @@
 
 **Demo:** _enlace pendiente_ · **Vídeo (60-90 s):** _enlace pendiente_ · **Caso de estudio:** [docs/CASO-DE-ESTUDIO.md](docs/CASO-DE-ESTUDIO.md)
 
-La demo funciona sobre **Casa Olmo**, un restaurante **ficticio**: carta, alérgenos, horarios, clientes y reservas inventados, que se reinician cada noche. Puedes llamar a Cira desde el navegador o escribirle, y ver la reserva aparecer en el plano.
+La demo funciona sobre **Bomakafe**, un restaurante **ficticio**: carta, alérgenos, horarios, clientes y reservas inventados, que se reinician cada noche. Puedes llamar a Cira desde el navegador o escribirle, y ver la reserva aparecer en el plano.
 
 ## El problema que resuelve
 
 Un restaurante pequeño pierde reservas cuando el teléfono suena en hora punta y nadie puede atenderlo, y pierde tiempo respondiendo siempre las mismas preguntas (horario, carta, alérgenos, si hay mesa para ocho). Cira atiende esas conversaciones con la información real del local, guarda la reserva en la misma agenda que usa el equipo y solo pasa la conversación a una persona cuando el caso lo requiere.
 
-Nació como piloto en un restaurante real (julio-noviembre de 2026). Lo que salió bien, lo que falló en llamadas reales y cómo se convirtió en esta demo está en el [caso de estudio](docs/CASO-DE-ESTUDIO.md).
+Lo que salió bien, lo que falló en llamadas reales y cómo se convirtió en esta demo está en el [caso de estudio](docs/CASO-DE-ESTUDIO.md).
 
 ## Qué hace
 
@@ -124,7 +124,7 @@ Plantilla comentada en [`.env.example`](.env.example) (servidor local), [`app/.e
 
 ## Documentación
 
-- [`docs/CASO-DE-ESTUDIO.md`](docs/CASO-DE-ESTUDIO.md): del piloto real a la demo pública.
+- [`docs/CASO-DE-ESTUDIO.md`](docs/CASO-DE-ESTUDIO.md): de las primeras llamadas reales a la demo pública.
 - [`docs/CIRA-AGENTE.md`](docs/CIRA-AGENTE.md): diseño del agente, latencia y defensa contra inyección.
 - [`docs/VIDEO-GUION.md`](docs/VIDEO-GUION.md): guion del vídeo de la demo.
 - [`worker/README.md`](worker/README.md): backend de la demo, cuotas y voz.

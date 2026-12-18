@@ -24,7 +24,7 @@ ALLOWED_ORIGINS = "http://localhost:5173,http://127.0.0.1:5173"
 # separados por comas. Vacío = no se comprueba (solo para pruebas locales).
 TURNSTILE_HOSTNAMES = ""
 # Slug del restaurante ficticio que siembra supabase/seed-demo.sql.
-DEMO_RESTAURANTE = "casa-olmo"
+DEMO_RESTAURANTE = "bomakafe"
 # URL pública de este Worker (la da `wrangler deploy`). La usa la reescritura
 # del prompt de Cira para apuntar sus herramientas aquí.
 WORKER_URL = ""

@@ -3,7 +3,7 @@
 | Fichero | Qué hace |
 |---|---|
 | `schema.sql` | Esquema completo. Idempotente: crea lo que falta, no borra nada |
-| `seed-demo.sql` | Define y ejecuta `public.demo_reiniciar()`: restaurante ficticio Casa Olmo |
+| `seed-demo.sql` | Define y ejecuta `public.demo_reiniciar()`: restaurante ficticio Bomakafe |
 | `seed-pruebas.sql` | Restaurante `pruebas` para `scripts/test-*.js` (cargar después de la demo) |
 
 ## En un proyecto de Supabase de demo

@@ -1,7 +1,7 @@
 # Worker de demo de Cira (fase 5)
 
 Backend de la demo pública de Cira en **Cloudflare Workers Free**, contra un
-proyecto **Supabase Free solo de demo** con el restaurante ficticio *Casa Olmo*.
+proyecto **Supabase Free solo de demo** con el restaurante ficticio *Bomakafe*.
 Sustituye al servidor Express + Railway para la demo (ver `docs/PLAN.md`).
 
 ```
@@ -15,7 +15,7 @@ Navegador (web del dueño en Firebase Hosting, ruta /cira)
 
 | Ruta | Para qué | Protección |
 |---|---|---|
-| `POST /api/demo/sesion` | «Entrar como demo»: sesión de 2 h para Casa Olmo | Origen de la lista, Turnstile, 10 sesiones/h por IP |
+| `POST /api/demo/sesion` | «Entrar como demo»: sesión de 2 h para Bomakafe | Origen de la lista, Turnstile, 10 sesiones/h por IP |
 | `GET /api/voz/estado` | ¿Hay voz ahora? Si no, la web enseña el vídeo | Origen de la lista |
 | `POST /api/voz/iniciar` | JWT público de Vapi (2 min, solo Cira y ese origen) + ticket de un solo uso | Origen, Turnstile, cuotas de voz |
 | `POST /api/sim/turno` | Un turno de Cira por texto (Claude Haiku 5.5) | Sesión, 40 turnos/h por IP, 400/día en total |
@@ -141,7 +141,7 @@ van con `wrangler secret put` o en los paneles de cada servicio.
     (fase 7): si la consola del navegador marca un bloqueo de CSP, se añade ese
     dominio. Después, `firebase deploy`.
 11. **Comprobar**: abrir `https://<proyecto>.web.app/cira`, «Entrar como
-    demo», ver el plano de Casa Olmo y crear una reserva.
+    demo», ver el plano de Bomakafe y crear una reserva.
 
 Coste fijo de todo lo anterior: 0 $. Gasto variable: crédito de Vapi (sin
 recarga) + límite de Anthropic.

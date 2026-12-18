@@ -25,7 +25,7 @@ const CARTA = "carta";
 async function main() {
   const args = process.argv.slice(2);
   const aplicar = args.includes("--aplicar");
-  const [fichero, slug = "casa-olmo"] = args.filter((a) => !a.startsWith("--"));
+  const [fichero, slug = "bomakafe"] = args.filter((a) => !a.startsWith("--"));
 
   if (!fichero) throw new Error("Uso: node scripts/cargar-carta.js <fichero.json> [slug] [--aplicar]");
 

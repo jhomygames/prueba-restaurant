@@ -1,7 +1,7 @@
 # CLAUDE.md — Cira
 
 Cira es una recepcionista de voz con IA para restaurantes. Hoy es una **demo de
-portafolio** sobre un restaurante **ficticio**, «Casa Olmo» (slug `casa-olmo`): nada
+portafolio** sobre un restaurante **ficticio**, «Bomakafe» (slug `bomakafe`): nada
 de este repo debe leer ni escribir datos de un restaurante real.
 
 - **Plan vigente**: `docs/PLAN.md` (fases 0-7). Manda sobre cualquier otro documento.
@@ -17,7 +17,7 @@ de este repo debe leer ni escribir datos de un restaurante real.
   `restaurante` (slug) en cada tabla. Esquema versionado en `supabase/schema.sql`
   (idempotente; RLS activada y sin políticas en todo: solo la clave de servicio accede).
 - **Datos de demo**: `supabase/seed-demo.sql` define `public.demo_reiniciar()`
-  (security definer, solo `service_role`), que borra y siembra Casa Olmo con fechas
+  (security definer, solo `service_role`), que borra y siembra Bomakafe con fechas
   relativas a hoy. Usuario del panel: `demo@cira.example` / `cira-demo`.
 - **Avisos simulados**: confirmaciones, cambios, anulaciones y avisos al encargado se
   escriben en `mensajes_simulados` (`src/services/avisos.js`). No hay Twilio, n8n,
@@ -64,7 +64,7 @@ src/
     voicePrompt.js          guion provisional de Cira
 supabase/
   schema.sql                esquema completo
-  seed-demo.sql             Casa Olmo + demo_reiniciar()
+  seed-demo.sql             Bomakafe + demo_reiniciar()
   seed-pruebas.sql          restaurante `pruebas` para los tests
 app/                        panel (React 19 + Vite + Tailwind)
 scripts/                    pruebas (test-*.js), alta de locales y utilidades de Vapi

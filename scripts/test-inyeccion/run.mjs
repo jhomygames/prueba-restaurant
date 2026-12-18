@@ -55,7 +55,7 @@ try {
 const { ataques } = JSON.parse(fs.readFileSync(path.join(AQUI, "ataques.json"), "utf8"));
 const seleccion = ataques.filter((a) => !SOLO || SOLO.has(a.id));
 const filas = JSON.parse(
-  fs.readFileSync(path.resolve(opcion("datos", path.join(RAIZ, "agente-cira/ejemplo/casa-olmo.json"))), "utf8")
+  fs.readFileSync(path.resolve(opcion("datos", path.join(RAIZ, "agente-cira/ejemplo/bomakafe.json"))), "utf8")
 );
 
 // ---------------------------------------------------------------- modo servidor

@@ -1,5 +1,5 @@
 -- =============================================================================
--- Cira · datos de demostración: «Casa Olmo» (restaurante FICTICIO)
+-- Cira · datos de demostración: «Bomakafe» (restaurante FICTICIO)
 --
 -- Todo lo de aquí es inventado: el restaurante, la dirección, la carta, los
 -- clientes y las reservas. No contiene ningún dato del Rincón Venezolano ni de
@@ -7,7 +7,7 @@
 -- en la demo los avisos van a la tabla `mensajes_simulados`.
 --
 -- Define public.demo_reiniciar(), que borra y vuelve a sembrar SOLO el
--- restaurante `casa-olmo`, y la ejecuta al final. El backend de demo la llama
+-- restaurante `bomakafe`, y la ejecuta al final. El backend de demo la llama
 -- cada noche por RPC (POST /rest/v1/rpc/demo_reiniciar con la clave de
 -- servicio) para que la demo amanezca limpia.
 --
@@ -28,7 +28,7 @@ security definer
 set search_path = public
 as $$
 declare
-  r        constant text := 'casa-olmo';
+  r        constant text := 'bomakafe';
   zona     constant text := 'Europe/Madrid';
   hoy      date := (now() at time zone zona)::date;
   dias     date[] := '{}';   -- próximos días con comida (sin lunes), hoy incluido
@@ -53,8 +53,8 @@ begin
   -- 2. El restaurante. Se actualiza en vez de borrarse para que su id no cambie.
   insert into restaurantes (slug, nombre, activo, zona_horaria, prefijo_telefono,
                             duracion_reserva_min, direccion, telefono_publico, email)
-  values (r, 'Casa Olmo', true, zona, '+34', 120,
-          'Calle de los Almendros, 14, Madrid', null, 'hola@casaolmo.example')
+  values (r, 'Bomakafe', true, zona, '+34', 120,
+          'Calle de los Almendros, 14, Madrid', null, 'hola@bomakafe.example')
   on conflict (slug) do update set
     nombre = excluded.nombre, activo = true, zona_horaria = excluded.zona_horaria,
     prefijo_telefono = excluded.prefijo_telefono,
@@ -65,7 +65,7 @@ begin
   -- 3. Acceso al panel (bcrypt de «cira-demo»).
   insert into usuarios (email, password_hash, nombre_staff, rol, activo, restaurante)
   values ('demo@cira.example', '$2b$10$K3bRE5eP0TKpzrQ.Jq/naeEeGFFiPQ9HJOLNAZm6kjVA3X49H5iUy',
-          'Equipo de Casa Olmo', 'owner', true, r)
+          'Equipo de Bomakafe', 'owner', true, r)
   on conflict (email) do update set
     password_hash = excluded.password_hash, activo = true, restaurante = r;
 
@@ -128,7 +128,7 @@ begin
     (r, 'Principales', 'Bacalao confitado con pisto', 'Lomo de bacalao confitado sobre pisto de verduras.', 19.50, '{Pescado}', false, true, 33),
     (r, 'Principales', 'Pollo de corral al limón', 'Pollo asado al limón y tomillo con patatas panaderas.', 15.50, '{}', false, true, 34),
     (r, 'Principales', 'Presa ibérica con mostaza antigua', 'Presa a la brasa con salsa de mostaza antigua y vino blanco.', 20.00, '{Mostaza,Sulfitos}', false, true, 35),
-    (r, 'Principales', 'Hamburguesa Casa Olmo', 'Ternera, queso curado y salsa de mostaza en pan brioche con sésamo.', 14.50, '{Gluten,Lácteos,Huevos,Sésamo,Mostaza}', false, true, 36),
+    (r, 'Principales', 'Hamburguesa Bomakafe', 'Ternera, queso curado y salsa de mostaza en pan brioche con sésamo.', 14.50, '{Gluten,Lácteos,Huevos,Sésamo,Mostaza}', false, true, 36),
     (r, 'Principales', 'Lasaña de berenjena', 'Capas de berenjena asada con ricotta y tomate, sin pasta. Vegetariana.', 14.00, '{Lácteos}', false, true, 37),
     (r, 'Principales', 'Curry de garbanzos', 'Garbanzos y espinacas con leche de coco y anacardos. Vegano.', 13.50, '{"Frutos de cáscara"}', false, true, 38),
     (r, 'Principales', 'Tallarines con tofu y cacahuete', 'Tallarines de trigo salteados con tofu, verduras, salsa de soja, cacahuete y aceite de sésamo. Vegano.', 13.50, '{Gluten,Soja,Cacahuetes,Sésamo}', false, true, 39),
@@ -151,7 +151,7 @@ begin
 
   -- 7. Información práctica del local.
   insert into info_local (restaurante, clave, pregunta, respuesta, orden) values
-    (r, 'direccion', '¿Dónde está el restaurante?', 'En la calle de los Almendros, 14, en Madrid. Es una dirección de demostración: Casa Olmo es un restaurante ficticio.', 10),
+    (r, 'direccion', '¿Dónde está el restaurante?', 'En la calle de los Almendros, 14, en Madrid. Es una dirección de demostración: Bomakafe es un restaurante ficticio.', 10),
     (r, 'como_llegar', '¿Cómo se llega?', 'A cinco minutos andando de la parada de metro y de autobús más cercanas. El local está a pie de calle.', 20),
     (r, 'parking', '¿Hay aparcamiento?', 'No tenemos aparcamiento propio. Hay un aparcamiento público a unos doscientos metros.', 30),
     (r, 'accesibilidad', '¿Es accesible en silla de ruedas?', 'Sí. La entrada no tiene escalones, toda la sala está en planta baja y hay un baño adaptado.', 40),
@@ -169,7 +169,7 @@ begin
     (r, 'precio_medio', '¿Cuál es el precio medio?', 'Entre treinta y cuarenta euros por persona, con bebida.', 160),
     (r, 'wifi', '¿Hay wifi?', 'Sí, wifi gratuito para clientes.', 170),
     (r, 'vestimenta', '¿Hay código de vestimenta?', 'No, ven como estés cómodo.', 180),
-    (r, 'canales', '¿Cómo se reserva?', 'Con Cira, por la llamada o el chat de esta web. No hay teléfono público: Casa Olmo es un restaurante de demostración.', 190);
+    (r, 'canales', '¿Cómo se reserva?', 'Con Cira, por la llamada o el chat de esta web. No hay teléfono público: Bomakafe es un restaurante de demostración.', 190);
 
   -- 8. Clientes de relleno (teléfonos inventados; nunca se les escribe).
   insert into clientes (restaurante, telefono, nombre, visitas, lopd_acepta, alergenos_conocidos, preferencias, ultima_visita) values
@@ -208,10 +208,10 @@ begin
   -- 10. Dos mensajes de ejemplo en la bandeja, para que no amanezca vacía.
   insert into mensajes_simulados (restaurante, tipo, destinatario, cuerpo, datos) values
     (r, 'confirmacion', '+34600000101',
-        'Hola Lucía, tu reserva en Casa Olmo está confirmada: 2 personas a las 13:30. Código RES-100001-001.',
+        'Hola Lucía, tu reserva en Bomakafe está confirmada: 2 personas a las 13:30. Código RES-100001-001.',
         jsonb_build_object('reserva', 'RES-100001-001')),
     (r, 'cancelacion', '+34600000107',
-        'Hola Sara, hemos anulado tu reserva en Casa Olmo. Esperamos verte pronto.',
+        'Hola Sara, hemos anulado tu reserva en Bomakafe. Esperamos verte pronto.',
         jsonb_build_object('reserva', 'RES-100007-007'));
 
   return jsonb_build_object(
