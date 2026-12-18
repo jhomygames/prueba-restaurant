@@ -11,6 +11,38 @@ valor del registro está en poder mirar atrás y entender por qué algo es como 
 
 ---
 
+## Sesión 2026-12-18 · Agente Cira en Vapi (fase 6, sin crear el asistente)
+
+Objetivo: dejar el agente de voz de la demo versionado en el repo, listo para que el dueño lo
+cree en su cuenta de Vapi. Rama `claude/project-thread-2o056i`. Detalle en `docs/CIRA-AGENTE.md`.
+
+### Qué se construyó
+
+- `agente-cira/` (ESM sin dependencias, lo importan el Worker y Node): guion único de Cira,
+  conocimiento de Casa Olmo desde la base (`carta`, `turnos`, `info_local`) saneado y marcado
+  como datos, 6 herramientas estrechas + `endCall`, validación en el servidor, topes por
+  llamada, configuración del asistente (Claude Haiku 5.5, 3 perfiles de fin de turno, 3 min de
+  máximo, 20 s de silencio, sin grabación) y análisis de latencia por turno.
+- `scripts/cira-vapi.mjs`: `plan` (sin red), `crear --si`, `actualizar --si`, `latencia <callId>`.
+- `scripts/test-inyeccion/`: 29 ataques repetibles en tres modos (servidor, modelo, worker).
+
+### Decisiones
+
+- **El conocimiento no viaja en `variableValues`** (las controla el navegador y el JWT de Vapi
+  las deja pasar): el Worker reescribe el prompt del asistente con `cuerpoActualizacion()`.
+- **Consultar, cambiar y anular solo con el código**: en llamada web no hay teléfono, y buscar
+  por nombre leía reservas ajenas. Sin memoria de clientes.
+- Topes por llamada: 25 herramientas, 2 reservas, 3 cambios, 3 anulaciones.
+
+### Verificado
+
+- `node scripts/test-cira.mjs`: 11 grupos de pruebas, todos bien.
+- `node scripts/test-inyeccion/run.mjs` (modo servidor): 17/17.
+- Modos `modelo` y `worker` **sin ejecutar**: no hay clave de Anthropic en este entorno y el
+  Worker aún no está desplegado. Tampoco se ha hecho la llamada real: requiere la cuenta del dueño.
+
+---
+
 ## Sesión 2026-12-17 · Higiene de seguridad (fase 1 del plan Cira)
 
 Primera fase del plan acordado para convertir Cira en demo de portafolio. Detalle y
