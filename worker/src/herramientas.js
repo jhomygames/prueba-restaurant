@@ -12,31 +12,7 @@
 
 import agente from "../../src/services/agente.js";
 import registry from "../../src/services/repo/restaurantes.js";
-import { validar } from "../../agente-cira/index.js";
-
-/** Herramienta de Cira → herramienta de agente.js, con argumentos ya validados. */
-const TRADUCCION = {
-  check_availability: (a) => ["check_availability", { date: a.date, time: a.time, party_size: a.party_size }],
-  create_reservation: (a) => [
-    "create_reservation",
-    {
-      date: a.date,
-      time: a.time,
-      party_size: a.party_size,
-      customer_name: a.customer_name,
-      notes: a.notes || "",
-      lopd: a.lopd_accepted === true,
-    },
-  ],
-  modify_reservation: (a) => [
-    "modify_reservation",
-    { code: a.code, new_date: a.new_date, new_time: a.new_time, new_party_size: a.new_party_size },
-  ],
-  cancel_reservation: (a) => ["cancel_reservation", { code: a.code }],
-  // Solo por código: buscar por nombre o teléfono sería leer reservas ajenas.
-  find_reservation: (a) => ["find_reservation", { code: a.code }],
-  notify_staff: (a) => ["transfer_to_human", { reason: a.details ? `${a.reason}: ${a.details}` : a.reason }],
-};
+import { validar, TRADUCCION } from "../../agente-cira/index.js";
 
 /**
  * Ejecuta una herramienta. `idConversacion` es el call.id de Vapi o el id de
