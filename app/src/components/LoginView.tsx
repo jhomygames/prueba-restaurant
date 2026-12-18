@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { UtensilsCrossed, Mail, Lock, LogIn, AlertCircle } from 'lucide-react';
+import { Mail, Lock, LogIn } from 'lucide-react';
+import { CiraWordmark, Aviso } from './CiraMarca';
 import { motion } from 'motion/react';
 import * as api from '../api';
 import { Session } from '../api';
@@ -38,11 +39,9 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLogin }) => {
       >
         {/* Marca */}
         <div className="flex flex-col items-center mb-8">
-          <div className="w-14 h-14 bg-brand-primary text-brand-surface rounded-2xl flex items-center justify-center shadow-lg shadow-brand-primary/20 mb-3">
-            <UtensilsCrossed className="w-7 h-7" />
-          </div>
-          <h1 className="font-sans font-bold text-xl tracking-tight">DineControl AI</h1>
-          <p className="text-xs text-brand-muted mt-1">Panel de reservas y recepción</p>
+          <h1 className="sr-only">Cira</h1>
+          <CiraWordmark tamano="lg" />
+          <p className="text-sm text-brand-muted mt-3">Panel de reservas y recepción</p>
         </div>
 
         <form
@@ -87,10 +86,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLogin }) => {
           </div>
 
           {error && (
-            <div className="flex items-start gap-2 bg-red-500/10 border border-red-500/25 text-red-300 rounded-lg p-2.5 text-xs">
-              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-              <span>{error}</span>
-            </div>
+            <Aviso tipo="error" titulo="No se pudo entrar">{error}</Aviso>
           )}
 
           <button
@@ -102,7 +98,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLogin }) => {
             {loading ? 'Entrando…' : 'Entrar'}
           </button>
 
-          <p className="text-[10px] text-brand-muted/70 text-center leading-relaxed pt-1">
+          <p className="text-[10px] text-brand-muted text-center leading-relaxed pt-1">
             Cada restaurante tiene su propio acceso. Si no recuerdas tu contraseña,
             pídele al administrador que te la restablezca.
           </p>

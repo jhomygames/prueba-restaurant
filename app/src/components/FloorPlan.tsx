@@ -2,7 +2,8 @@ import React, { useState, useRef } from 'react';
 import { Table, TableStatus, Reservation, Decoration, DecorationType } from '../types';
 import { pasesDeMesa, horaDeSalida, pasesQueSePisan } from '../turnos';
 import { TABLE_MODELS, modeloDeMesa, SiluetaSofa, SiluetaBarra } from './TableModels';
-import { Plus, Trash2, RotateCw, Edit3, Check, Eye, HelpCircle, ZoomIn, Maximize2, Minus, Grid3x3 } from 'lucide-react';
+import { Plus, Trash2, RotateCw, Edit3, Check, Eye, HelpCircle, ZoomIn, Maximize2, Minus, Grid3x3, AlertTriangle, Timer, Hourglass } from 'lucide-react';
+import { CiraSimbolo } from './CiraMarca';
 import { motion } from 'motion/react';
 
 export interface PlantModelInfo {
@@ -17,23 +18,23 @@ export const PLANT_MODELS: PlantModelInfo[] = [
     id: 'rosette',
     name: 'Roseta de Hojas 💮',
     description: 'Follaje tupido con flores radiales',
-    render: (colorClass = "text-emerald-400") => (
+    render: (colorClass = "text-[color:var(--planta-hoja)]") => (
       <svg className={`w-full h-full ${colorClass}`} viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeWidth="2.5">
         <circle cx="50" cy="50" r="44" strokeDasharray="3 3" className="opacity-30" />
         {[0, 45, 90, 135, 180, 225, 270, 315].map((angle) => {
           const rad = (angle * Math.PI) / 180;
           const x = 50 + Math.cos(rad) * 20;
           const y = 50 + Math.sin(rad) * 20;
-          return <circle key={angle} cx={x} cy={y} r="16" className="opacity-80 fill-emerald-900/40" strokeWidth="2" />;
+          return <circle key={angle} cx={x} cy={y} r="16" className="opacity-80" fill="currentColor" fillOpacity={0.22} strokeWidth="2" />;
         })}
         {[22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5].map((angle) => {
           const rad = (angle * Math.PI) / 180;
           const x = 50 + Math.cos(rad) * 12;
           const y = 50 + Math.sin(rad) * 12;
-          return <circle key={angle} cx={x} cy={y} r="10" className="fill-emerald-950/60" strokeWidth="1.5" />;
+          return <circle key={angle} cx={x} cy={y} r="10" fill="currentColor" fillOpacity={0.33} strokeWidth="1.5" />;
         })}
-        <circle cx="50" cy="50" r="6" className="fill-emerald-400/30" strokeWidth="2" />
-        <circle cx="50" cy="50" r="1.5" className="fill-emerald-300" />
+        <circle cx="50" cy="50" r="6" fill="currentColor" fillOpacity={0.3} strokeWidth="2" />
+        <circle cx="50" cy="50" r="1.5" fill="currentColor" fillOpacity={1} />
       </svg>
     )
   },
@@ -41,7 +42,7 @@ export const PLANT_MODELS: PlantModelInfo[] = [
     id: 'radial',
     name: 'Palmera Radial 🌴',
     description: 'Hojas spiky en forma de estrella',
-    render: (colorClass = "text-emerald-400") => (
+    render: (colorClass = "text-[color:var(--planta-hoja)]") => (
       <svg className={`w-full h-full ${colorClass}`} viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
         <circle cx="50" cy="50" r="44" strokeDasharray="4 4" className="opacity-20" />
         {Array.from({ length: 12 }).map((_, i) => {
@@ -55,12 +56,12 @@ export const PLANT_MODELS: PlantModelInfo[] = [
             <path
               key={i}
               d={`M ${x1} ${y1} Q ${50 + Math.cos(rad + 0.15) * 25} ${50 + Math.sin(rad + 0.15) * 25} ${x2} ${y2} Q ${50 + Math.cos(rad - 0.15) * 25} ${50 + Math.sin(rad - 0.15) * 25} ${x1} ${y1}`}
-              className="fill-emerald-900/30"
+              fill="currentColor" fillOpacity={0.17}
               strokeWidth="1.8"
             />
           );
         })}
-        <circle cx="50" cy="50" r="5" className="fill-emerald-950" />
+        <circle cx="50" cy="50" r="5" fill="currentColor" fillOpacity={0.55} />
       </svg>
     )
   },
@@ -68,7 +69,7 @@ export const PLANT_MODELS: PlantModelInfo[] = [
     id: 'flowery',
     name: 'Arbusto de Flores 🌸',
     description: 'Ramilletes de hojas con capullos',
-    render: (colorClass = "text-emerald-400") => (
+    render: (colorClass = "text-[color:var(--planta-hoja)]") => (
       <svg className={`w-full h-full ${colorClass}`} viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeWidth="2">
         <circle cx="50" cy="50" r="42" className="opacity-40" strokeWidth="1.5" />
         <circle cx="50" cy="50" r="32" className="opacity-20" strokeWidth="1" strokeDasharray="3 3" />
@@ -82,13 +83,13 @@ export const PLANT_MODELS: PlantModelInfo[] = [
                 const prad = (pAngle * Math.PI) / 180;
                 const px = Math.cos(prad) * 7;
                 const py = Math.sin(prad) * 7;
-                return <circle key={pAngle} cx={px} cy={py} r="4" className="fill-emerald-900/30" strokeWidth="1.2" />;
+                return <circle key={pAngle} cx={px} cy={py} r="4" fill="currentColor" fillOpacity={0.17} strokeWidth="1.2" />;
               })}
-              <circle cx="0" cy="0" r="3.5" className="fill-amber-400" stroke="none" />
+              <circle cx="0" cy="0" r="3.5" style={{ fill: 'var(--color-cira-dorado)' }} stroke="none" />
             </g>
           );
         })}
-        <circle cx="50" cy="50" r="10" className="fill-emerald-950/50" />
+        <circle cx="50" cy="50" r="10" fill="currentColor" fillOpacity={0.28} />
         <path d="M 46 50 A 4 4 0 1 1 54 50" strokeWidth="2" />
       </svg>
     )
@@ -97,30 +98,30 @@ export const PLANT_MODELS: PlantModelInfo[] = [
     id: 'concentric',
     name: 'Árbol Concéntrico 🌀',
     description: 'Anillos ondulados bosquejados',
-    render: (colorClass = "text-emerald-400") => (
+    render: (colorClass = "text-[color:var(--planta-hoja)]") => (
       <svg className={`w-full h-full ${colorClass}`} viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeWidth="2">
         <path
           d="M 50 4 C 77 3, 97 23, 96 50 C 95 77, 77 97, 50 96 C 23 95, 3 77, 4 50 C 5 23, 23 5, 50 4 Z"
-          className="fill-emerald-900/10"
+          fill="currentColor" fillOpacity={0.06}
           strokeWidth="3"
         />
         <path
           d="M 50 16 C 70 15, 86 31, 85 50 C 84 69, 70 86, 50 85 C 30 84, 14 69, 15 50 C 16 30, 30 17, 50 16 Z"
-          className="fill-emerald-900/20 opacity-90"
+          className="opacity-90" fill="currentColor" fillOpacity={0.11}
           strokeWidth="2"
           strokeDasharray="4 2"
         />
         <path
           d="M 50 28 C 63 27, 73 37, 72 50 C 71 63, 63 73, 50 72 C 37 71, 27 63, 28 50 C 29 37, 37 29, 50 28 Z"
-          className="fill-emerald-950/40"
+          fill="currentColor" fillOpacity={0.22}
           strokeWidth="1.8"
         />
         <path
           d="M 50 40 C 56 39, 61 44, 60 50 C 59 56, 56 61, 50 60 C 44 59, 39 56, 40 50 C 41 44, 44 41, 50 40 Z"
-          className="fill-emerald-400/10"
+          fill="currentColor" fillOpacity={0.1}
           strokeWidth="1.5"
         />
-        <circle cx="50" cy="50" r="3" className="fill-emerald-400" />
+        <circle cx="50" cy="50" r="3" fill="currentColor" fillOpacity={1} />
         <path d="M 50 50 L 58 42 M 50 50 L 44 56 M 50 50 L 55 55" strokeWidth="1.2" />
       </svg>
     )
@@ -129,7 +130,7 @@ export const PLANT_MODELS: PlantModelInfo[] = [
     id: 'fern',
     name: 'Helecho Estrella 🌿',
     description: 'Hojas radiales súper detalladas',
-    render: (colorClass = "text-emerald-400") => (
+    render: (colorClass = "text-[color:var(--planta-hoja)]") => (
       <svg className={`w-full h-full ${colorClass}`} viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
         <circle cx="50" cy="50" r="44" strokeDasharray="1 3" className="opacity-25" />
         {[0, 45, 90, 135, 180, 225, 270, 315].map((angle, i) => {
@@ -148,7 +149,7 @@ export const PLANT_MODELS: PlantModelInfo[] = [
             </g>
           );
         })}
-        <circle cx="50" cy="50" r="6" className="fill-emerald-950" strokeWidth="2.5" />
+        <circle cx="50" cy="50" r="6" fill="currentColor" fillOpacity={0.55} strokeWidth="2.5" />
       </svg>
     )
   },
@@ -156,7 +157,7 @@ export const PLANT_MODELS: PlantModelInfo[] = [
     id: 'starburst',
     name: 'Diente de León 🌾',
     description: 'Delineado geométrico de puntas finas',
-    render: (colorClass = "text-emerald-400") => (
+    render: (colorClass = "text-[color:var(--planta-hoja)]") => (
       <svg className={`w-full h-full ${colorClass}`} viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round">
         <circle cx="50" cy="50" r="44" strokeDasharray="5 5" className="opacity-10" />
         {Array.from({ length: 24 }).map((_, i) => {
@@ -169,13 +170,13 @@ export const PLANT_MODELS: PlantModelInfo[] = [
             <g key={i}>
               <line x1="50" y1="50" x2={x2} y2={y2} strokeWidth={i % 2 === 0 ? '1.5' : '0.8'} />
               {i % 2 === 0 && (
-                <circle cx={x2} cy={y2} r="1.8" className="fill-emerald-400" stroke="none" />
+                <circle cx={x2} cy={y2} r="1.8" fill="currentColor" fillOpacity={1} stroke="none" />
               )}
             </g>
           );
         })}
-        <circle cx="50" cy="50" r="7" className="fill-emerald-950" strokeWidth="1.8" />
-        <circle cx="50" cy="50" r="2.5" className="fill-emerald-300" stroke="none" />
+        <circle cx="50" cy="50" r="7" fill="currentColor" fillOpacity={0.55} strokeWidth="1.8" />
+        <circle cx="50" cy="50" r="2.5" fill="currentColor" fillOpacity={1} stroke="none" />
       </svg>
     )
   }
@@ -202,6 +203,9 @@ interface FloorPlanProps {
   /** Abre la ficha de una reserva para cambiarle hora o mesa. */
   onEditReservation?: (reserva: Reservation) => void;
 }
+
+/** Halo del nombre de la mesa: se lee aunque se salga del tablero. */
+const HALO = '0 0 2px var(--mesa-halo), 0 0 2px var(--mesa-halo), 0 0 4px var(--mesa-halo)';
 
 export const FloorPlan: React.FC<FloorPlanProps> = ({
   tables,
@@ -297,7 +301,10 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
    */
   const estadoEnLaFecha = (table: Table): TableStatus => {
     if (table.status === 'out_of_service') return 'out_of_service';
-    if (getActiveReservationForTable(table.id)) return 'reserved';
+    const pase = getActiveReservationForTable(table.id);
+    // Un grupo ya sentado OCUPA la mesa: pintarla como reservada escondía
+    // justo lo que el camarero necesita saber.
+    if (pase) return pase.status === 'seated' ? 'occupied' : 'reserved';
 
     const hoy = new Date().toISOString().split('T')[0];
     // Solo el día de hoy puede estar "ocupada" de verdad: es un estado del
@@ -458,20 +465,21 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
   /**
    * Color de la mesa según su estado.
    *
-   * Devuelve solo el color del texto porque el mueble se dibuja con
-   * `currentColor`: así el SVG entero —tablero, sillas y respaldos— se tiñe de
-   * una vez y no hay que pasarle el estado a cada figura.
+   * Devuelve una clase `.mesa-*` (index.css) que fija las variables con las
+   * que se pinta el tablero. Las sillas no cambian: el estado se lee en la
+   * mesa. Y cada estado se distingue también sin color (relleno, rayado,
+   * contorno y etiqueta), para quien no distingue bien los colores.
    */
   const getStatusColor = (table: Table) => {
     switch (estadoEnLaFecha(table)) {
       case 'occupied':
-        return 'text-red-400';
+        return 'mesa-ocupada';
       case 'reserved':
-        return 'text-amber-400';
+        return 'mesa-reservada';
       case 'out_of_service':
-        return 'text-zinc-600 opacity-60';
+        return 'mesa-fuera';
       default: // free
-        return 'text-zinc-400';
+        return 'mesa-libre';
     }
   };
 
@@ -480,9 +488,9 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
       {/* Map Control Bar */}
       <div className="flex flex-wrap items-center justify-between p-4 bg-brand-surface-low border-b border-brand-outline gap-4">
         <div>
-          <h3 className="font-sans font-bold text-base text-brand-text flex items-center gap-2">
-            Plano del Restaurante
-            {isEditMode && <span className="bg-brand-secondary/15 border border-brand-secondary/30 text-brand-secondary px-2 py-0.5 rounded text-[10px] font-mono tracking-wider animate-pulse">EDICIÓN</span>}
+          <h3 className="font-display text-2xl leading-none text-brand-text flex items-center gap-2">
+            Plano del restaurante
+            {isEditMode && <span className="bg-brand-primary/10 border border-brand-primary/40 text-brand-primary px-2 py-0.5 rounded-full text-[11px] font-sans font-semibold tracking-wide">Edición</span>}
           </h3>
           <p className="text-xs text-brand-muted">
             {isEditMode 
@@ -623,15 +631,24 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
               className="relative grid-canvas bg-brand-surface-lowest p-6 select-none"
               id="floor-plan-canvas"
             >
+          {/* Rayado de las mesas fuera de servicio (lo usa .mesa-fuera). */}
+          <svg width="0" height="0" className="absolute" aria-hidden="true">
+            <defs>
+              <pattern id="mesa-rayado" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect width="6" height="6" style={{ fill: 'var(--color-brand-surface)' }} />
+                <line x1="3" y1="0" x2="3" y2="6" style={{ stroke: 'var(--color-brand-muted)' }} strokeWidth="1.8" strokeOpacity="0.6" />
+              </pattern>
+            </defs>
+          </svg>
           {/* Section labels */}
-          <div className="absolute top-4 left-6 pointer-events-none text-[10px] font-mono text-brand-muted/30 tracking-widest uppercase">
+          <div className="absolute top-4 left-6 pointer-events-none font-display text-[15px] tracking-[0.2em] uppercase" style={{ color: 'var(--etiqueta-zona)' }}>
             SALA PRINCIPAL
           </div>
-          <div className="absolute bottom-6 left-6 pointer-events-none text-[10px] font-mono text-brand-muted/30 tracking-widest uppercase">
+          <div className="absolute bottom-6 left-6 pointer-events-none font-display text-[15px] tracking-[0.2em] uppercase" style={{ color: 'var(--etiqueta-zona)' }}>
             TERRAZA EXTERIOR
           </div>
-          <div className="absolute bottom-6 right-6 pointer-events-none text-[10px] font-mono text-brand-muted/30 tracking-widest uppercase">
-            BARRA DE TRAGOS
+          <div className="absolute bottom-6 right-20 pointer-events-none font-display text-[15px] tracking-[0.2em] uppercase" style={{ color: 'var(--etiqueta-zona)' }}>
+            BARRA
           </div>
 
           {/* Render Tables */}
@@ -664,13 +681,20 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
                     onSelectTable(table.id);
                   }
                 }}
-                className={`flex flex-col items-center justify-center cursor-pointer transition-all duration-150 relative ${
-                  isSelected
-                    ? 'text-brand-primary scale-105 z-10 drop-shadow-[0_0_10px_rgba(245,158,11,0.35)]'
-                    : getStatusColor(table)
+                className={`flex flex-col items-center justify-center cursor-pointer transition-all duration-150 relative text-brand-text-dim ${getStatusColor(table)} ${
+                  isSelected ? 'scale-105 z-10' : 'hover:z-10'
                 } ${isEditMode ? 'hover:scale-105 active:scale-95' : ''}`}
                 id={`dom-table-${table.id}`}
               >
+                {/* Selección: un anillo discontinuo alrededor del mueble. No se
+                    cambia el color de la mesa, que es el que cuenta su estado. */}
+                {isSelected && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute -inset-2 rounded-2xl border-2 border-dashed border-brand-text/70 bg-brand-text/5 pointer-events-none"
+                  />
+                )}
+
                 {/* El mueble. Va detrás del texto y no recibe clics: de eso se
                     encarga el contenedor, que es quien conoce el modo edición. */}
                 <svg
@@ -682,25 +706,45 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
                   {modelo.render(table.seats)}
                 </svg>
 
-                {/* Table details (Un-rotated text wrapper) */}
-                {/* Va por encima del mueble y con un velo oscuro detrás: sobre
-                    el tablero dibujado, el texto solo no se leía. */}
+                {/* Nombre de la mesa, derecho aunque el mueble gire. Va sobre el
+                    tablero, sin caja detrás: el tablero ya es su fondo. */}
                 <div
-                  style={{ transform: `rotate(-${table.rotation}deg)` }}
-                  className="relative z-10 flex flex-col items-center justify-center text-center px-1.5 py-0.5 rounded-md bg-brand-surface-lowest/75 backdrop-blur-[1px] pointer-events-none"
+                  style={{ transform: `rotate(-${table.rotation}deg)`, textShadow: HALO }}
+                  className="relative z-10 flex flex-col items-center justify-center text-center pointer-events-none"
                 >
-                  <span className="font-sans font-bold text-[11px] tracking-tight leading-tight text-brand-text">
+                  <span
+                    className="font-display text-[13px] leading-none tracking-wide whitespace-nowrap"
+                    style={{ color: 'var(--mesa-texto)' }}
+                  >
                     {table.name}
                   </span>
 
-                  {/* Seat icons/number */}
-                  <span className="font-mono text-[9px] text-brand-muted/70 font-semibold leading-none mt-0.5">
-                    {table.seats} Pax
-                  </span>
+                  {modelo.maxSillas > 1 && (
+                    <span
+                      className="font-mono text-[9px] font-semibold leading-none mt-0.5"
+                      style={{ color: 'var(--mesa-texto-tenue)' }}
+                    >
+                      {table.seats} pax
+                    </span>
+                  )}
+                </div>
 
+                {/* Avisos de la mesa (cliente, cronómetros, estado), DEBAJO del
+                    mueble y siempre derechos: encima tapaban el nombre. Se
+                    traslada en el marco girado y luego se deshace el giro
+                    alrededor del centro de la mesa. */}
+                <div
+                  style={{
+                    transformOrigin: '0 0',
+                    transform: `rotate(-${table.rotation}deg) translate(-50%, ${
+                      (table.rotation % 180 === 0 ? modelo.size.h : modelo.size.w) / 2 - 4
+                    }px)`,
+                  }}
+                  className="absolute left-1/2 top-1/2 z-20 flex flex-col items-center gap-0.5 pointer-events-none"
+                >
                   {/* Active Booking Badge */}
                   {activeRes && (
-                    <div className="mt-1 bg-brand-tertiary text-brand-surface font-sans font-bold text-[8px] px-1 rounded uppercase tracking-wider shadow-sm shrink-0">
+                    <div className={`${activeRes.status === 'seated' ? 'bg-brand-primary' : 'bg-brand-tertiary'} text-brand-surface font-sans font-semibold text-[9px] leading-[14px] px-1.5 rounded-full tracking-wide shadow-sm shrink-0 whitespace-nowrap`}>
                       {activeRes.customerName.split(' ')[0]}
                     </div>
                   )}
@@ -721,19 +765,19 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
                         const formatted = `${h > 0 ? h + ':' : ''}${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
                         
                         return (
-                          <div className={`mt-1 font-mono text-[8px] font-bold px-1 py-0.5 rounded flex items-center gap-0.5 shadow-sm shrink-0 ${
-                            remainingMs < 15 * 60 * 1000 
-                              ? 'bg-red-500/25 text-red-200 border border-red-500/40 animate-pulse font-extrabold' 
-                              : 'bg-emerald-500/25 text-emerald-200 border border-emerald-500/40'
+                          <div className={`font-mono text-[9px] font-bold px-1.5 leading-[14px] rounded-full flex items-center gap-1 shadow-sm shrink-0 bg-brand-surface border ${
+                            remainingMs < 15 * 60 * 1000
+                              ? 'text-brand-danger border-brand-danger'
+                              : 'text-brand-success border-brand-success/60'
                           }`}>
-                            <span className="inline-block w-1 h-1 rounded-full bg-current animate-ping" />
+                            <Timer className="w-2.5 h-2.5" aria-hidden="true" />
                             {formatted}
                           </div>
                         );
                       } else {
                         return (
-                          <div className="mt-1 bg-red-600 text-white font-mono font-bold text-[8px] px-1 py-0.5 rounded border border-red-500 animate-pulse shrink-0">
-                            ¡TIEMPO!
+                          <div role="alert" className="bg-brand-danger text-brand-surface font-sans font-semibold text-[9px] leading-[14px] px-1.5 rounded-full flex items-center gap-1 shrink-0 whitespace-nowrap">
+                            <AlertTriangle className="w-2.5 h-2.5" aria-hidden="true" /> Tiempo cumplido
                           </div>
                         );
                       }
@@ -763,15 +807,15 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
                           const formatted = `${m}:${s.toString().padStart(2, '0')}`;
 
                           return (
-                            <div className="mt-1 bg-amber-500/25 text-amber-200 border border-amber-500/40 font-mono font-bold text-[8px] px-1 py-0.5 rounded flex items-center gap-0.5 animate-pulse shrink-0">
-                              <span>⏱️ Tol:</span>
+                            <div className="bg-brand-surface text-brand-tertiary border border-brand-tertiary font-mono font-bold text-[9px] leading-[14px] px-1.5 rounded-full flex items-center gap-1 shrink-0 whitespace-nowrap" title="Tolerancia de llegada">
+                              <Hourglass className="w-2.5 h-2.5" aria-hidden="true" />
                               {formatted}
                             </div>
                           );
                         } else {
                           return (
-                            <div className="mt-1 bg-red-600 text-white font-mono font-bold text-[8px] px-1 py-0.5 rounded border border-red-500 animate-pulse shrink-0">
-                              LIBERANDO
+                            <div role="alert" className="bg-brand-danger text-brand-surface font-sans font-semibold text-[9px] leading-[14px] px-1.5 rounded-full flex items-center gap-1 shrink-0 whitespace-nowrap">
+                              <AlertTriangle className="w-2.5 h-2.5" aria-hidden="true" /> Liberando
                             </div>
                           );
                         }
@@ -782,8 +826,14 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
                   
                   {/* Occupied sign */}
                   {!activeRes && estadoEnLaFecha(table) === 'occupied' && (
-                    <div className="mt-1 bg-brand-secondary text-brand-surface font-sans font-bold text-[8px] px-1 rounded uppercase tracking-wider shadow-sm shrink-0">
-                      Ocupado
+                    <div className="bg-brand-surface text-brand-primary border border-brand-primary/60 font-sans font-semibold text-[9px] leading-[14px] px-1.5 rounded-full shadow-sm shrink-0">
+                      Ocupada
+                    </div>
+                  )}
+
+                  {estadoEnLaFecha(table) === 'out_of_service' && (
+                    <div className="bg-brand-surface text-brand-muted border border-brand-outline font-sans font-semibold text-[9px] leading-[14px] px-1.5 rounded-full shrink-0 whitespace-nowrap">
+                      Fuera de servicio
                     </div>
                   )}
                 </div>
@@ -831,12 +881,13 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
                         onEditReservation ? 'cursor-pointer hover:scale-125' : 'cursor-default'
                       } ${
                         seSolapan
-                          ? 'bg-red-600 text-white border-red-400 animate-pulse'
-                          : 'bg-brand-tertiary/90 text-brand-surface border-brand-tertiary'
+                          ? 'bg-brand-danger text-brand-surface border-brand-surface'
+                          : 'bg-brand-tertiary text-brand-surface border-brand-surface'
                       }`}
                       title={detalle}
+                      aria-label={seSolapan ? 'Reservas que se pisan' : `${siguientes.length} pases más`}
                     >
-                      {seSolapan ? '!' : `+${siguientes.length}`}
+                      {seSolapan ? <AlertTriangle className="w-2.5 h-2.5" aria-hidden="true" /> : `+${siguientes.length}`}
                     </button>
                   );
                 })()}
@@ -879,7 +930,7 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
                    el `title`, que es donde no estorba. El muro sí es un bloque
                    macizo, porque eso es exactamente lo que representa. */
                 className={`flex items-center justify-center cursor-pointer transition-all duration-150 relative select-none
-                  ${dec.type === 'wall' ? 'bg-zinc-600/70 rounded-[2px]' : ''}
+                  ${dec.type === 'wall' ? 'muro-plano' : ''}
                   ${isSelected && isEditMode ? 'ring-2 ring-brand-primary rounded-lg scale-105 z-20' : ''}
                   ${isEditMode ? 'hover:scale-105' : ''}
                 `}
@@ -892,18 +943,22 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
                   {dec.type === 'plant' && (() => {
                     const model = PLANT_MODELS.find(m => m.id === dec.plantModel) || PLANT_MODELS[0];
                     return (
-                      <div className="w-full h-full flex items-center justify-center">
-                        {model.render('text-emerald-400/90')}
+                      // Vista cenital de una maceta: el aro de barro y la planta dentro.
+                      <div
+                        className="w-full h-full rounded-full flex items-center justify-center p-[8%] border-2"
+                        style={{ background: 'var(--planta-fondo)', borderColor: 'var(--planta-maceta)' }}
+                      >
+                        {model.render('text-[color:var(--planta-hoja)]')}
                       </div>
                     );
                   })()}
                   {dec.type === 'furniture' && (
-                    <span className="w-full h-full text-amber-400/85">
+                    <span className="w-full h-full">
                       <SiluetaSofa />
                     </span>
                   )}
                   {dec.type === 'bar_counter' && (
-                    <span className="w-full h-full text-slate-300/85">
+                    <span className="w-full h-full">
                       <SiluetaBarra />
                     </span>
                   )}
@@ -1003,7 +1058,7 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
                             >
                               <div
                                 className={`w-full h-12 flex items-center justify-center mb-1 ${
-                                  elegido ? 'text-brand-primary' : 'text-zinc-400'
+                                  elegido ? 'text-brand-primary' : 'text-brand-text-dim'
                                 }`}
                               >
                                 <svg
@@ -1172,8 +1227,8 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
                                     : 'border-brand-outline hover:border-brand-primary/40'
                                   }`}
                               >
-                                <div className="w-12 h-12 flex items-center justify-center p-1 bg-emerald-950/20 rounded-lg mb-1">
-                                  {model.render(isSelectedModel ? "text-brand-primary" : "text-emerald-400")}
+                                <div className="w-12 h-12 flex items-center justify-center p-1 rounded-full mb-1 border" style={{ background: 'var(--planta-fondo)', borderColor: 'var(--planta-maceta)' }}>
+                                  {model.render(isSelectedModel ? "text-brand-primary" : "text-[color:var(--planta-hoja)]")}
                                 </div>
                                 <div className="text-[9px] font-sans font-bold text-brand-text truncate w-full leading-tight">
                                   {model.name}
@@ -1211,22 +1266,37 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
         )}
       </div>
 
-      {/* Legend Status indicators */}
-      <div className="px-4 py-2 bg-brand-surface-low border-t border-brand-outline flex flex-wrap gap-4 text-xs font-sans text-brand-muted">
-        <div className="flex items-center gap-1.5">
-          <span className="w-3 h-3 bg-zinc-500/10 border border-zinc-500/30 rounded" />
-          <span>Libre / Disponible</span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <span className="w-3 h-3 bg-brand-tertiary/10 border border-brand-tertiary rounded" />
-          <span>Reservada (Para Hoy)</span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <span className="w-3 h-3 bg-brand-secondary/10 border border-brand-secondary rounded" />
-          <span>Ocupada en Servicio</span>
-        </div>
-        <div className="ml-auto text-[10px] text-brand-muted/50 font-mono hidden sm:block">
-          DineControl AI v1.0 • Floor Plan Editor
+      {/* Leyenda: la misma muestra de tablero que en el plano, para que se
+          entienda sin depender del color. */}
+      <div className="px-4 py-2.5 bg-brand-surface-low border-t border-brand-outline flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-sans text-brand-text-dim">
+        {([
+          ['mesa-libre', 'Libre'],
+          ['mesa-reservada', 'Reservada'],
+          ['mesa-ocupada', 'Ocupada'],
+          ['mesa-fuera', 'Fuera de servicio'],
+        ] as const).map(([clase, texto]) => (
+          <div key={clase} className={`flex items-center gap-1.5 ${clase}`} style={{ opacity: 1 }}>
+            <svg viewBox="0 0 20 14" className="w-5 h-3.5" aria-hidden="true">
+              <rect
+                x="1.5"
+                y="1.5"
+                width="17"
+                height="11"
+                rx="2.5"
+                style={{
+                  fill: clase === 'mesa-fuera' ? 'url(#mesa-rayado)' : 'var(--mesa-fill)',
+                  fillOpacity: 'var(--mesa-fill-op)' as any,
+                  stroke: 'var(--mesa-stroke)',
+                  strokeWidth: 'var(--mesa-trazo, 1.4px)',
+                }}
+              />
+            </svg>
+            <span>{texto}</span>
+          </div>
+        ))}
+        <div className="ml-auto hidden sm:flex items-center gap-1.5 text-[11px] text-brand-muted">
+          <CiraSimbolo className="w-3.5 h-3.5" />
+          <span className="font-display tracking-[0.12em] uppercase">Cira · Plano de sala</span>
         </div>
       </div>
     </div>

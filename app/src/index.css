@@ -1,29 +1,72 @@
 @import "tailwindcss";
 
+/**
+ * Identidad Cira.
+ *
+ * Paleta de marca: azul noche #0D2B36, petróleo #1E464F, terracota #A95A44 y
+ * dorado #C58A3A sobre crema #F9F2E8. Funcionales: éxito #237A57 y error
+ * #A63A2E. Titulares en Saira Extra Condensed 500; el cuerpo en Saira, de la
+ * misma familia, porque la condensada no se lee a 9-11 px.
+ *
+ * El modo CLARO (crema) es el de por defecto y vive en `@theme`. El oscuro
+ * redefine los mismos tokens más abajo, con variantes aclaradas para que todo
+ * siga pasando AA sobre el azul noche.
+ *
+ * Contraste (WCAG 2.1) medido sobre el fondo de cada modo:
+ *   claro  — texto 13,3 · primario 5,3 · reservada 5,1 · éxito 4,7 · error 5,8 · tenue 4,8
+ *   oscuro — texto 13,3 · primario 6,1 · reservada 6,7 · éxito 6,6 · error 6,3 · tenue 7,1
+ * El terracota puro (4,46) y el dorado puro (2,67) NO se usan como texto sobre
+ * crema: el primario es la terracota oscurecida y el dorado queda para detalles.
+ *
+ * Reglas que no dependen del color:
+ *   - Un error siempre lleva icono y texto (componente <Aviso>), nunca solo rojo:
+ *     el rojo de error y la terracota casi no se distinguen entre sí (1,3:1).
+ *   - Una mesa ocupada usa la terracota, nunca el rojo de error.
+ *   - La mesa seleccionada no cambia de color: se marca con un anillo.
+ */
 @theme {
-  --font-sans: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-sans: "Saira", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Saira Extra Condensed", "Saira", ui-sans-serif, system-ui, sans-serif;
+  /* Las cifras (relojes, contadores, pax) van en Saira con números tabulares:
+     se alinean igual que una mono, sin el aire de terminal de la marca vieja. */
+  --font-mono: "Saira Semi Condensed", "Saira", ui-sans-serif, system-ui, sans-serif;
 
-  /* Custom Color Bindings according to Elegant Dark Design System */
-  --color-brand-bg: #0F0F10;
-  --color-brand-surface: #161618;
-  --color-brand-surface-low: #101012;
-  --color-brand-surface-high: #1c1c1f;
-  --color-brand-surface-highest: #2c2c30;
-  --color-brand-surface-lowest: #080809;
+  --color-cira-noche: #0D2B36;
+  --color-cira-petroleo: #1E464F;
+  --color-cira-terracota: #A95A44;
+  --color-cira-dorado: #C58A3A;
+  --color-cira-crema: #F9F2E8;
 
-  --color-brand-primary: #f59e0b; /* Elegant Amber/Gold (Primary Brand Accent) */
-  --color-brand-primary-hover: #dc900b; /* Ámbar oscurecido para el hover de botones sólidos */
-  --color-brand-secondary: #ef4444; /* Rose/Red (Occupied & Destructive/Alert) */
-  --color-brand-tertiary: #f59e0b; /* Amber (Reserved) */
-  --color-brand-text: #f4f4f5; /* Zinc-100 */
-  --color-brand-text-dim: #d4d4d8; /* Zinc-300 — texto secundario, entre text y muted */
-  --color-brand-muted: #a1a1aa; /* Zinc-400 */
-  --color-brand-outline: rgba(255, 255, 255, 0.05); /* Very subtle transparent borders */
+  --color-brand-bg: #F9F2E8;
+  --color-brand-surface: #FFFBF5;
+  --color-brand-surface-low: #F3EADD;
+  --color-brand-surface-high: #FFFDF9;
+  --color-brand-surface-highest: #FFFFFF;
+  --color-brand-surface-lowest: #F2E8DA;
+
+  /* Acento de interfaz (botones, pestaña activa, foco): terracota oscurecida. */
+  --color-brand-primary: #9B5039;
+  --color-brand-primary-hover: #85432F;
+  /* Error y acciones destructivas. Se mantiene el nombre `secondary` porque
+     lo usan más de cien clases; `danger` es el alias con nombre honesto. */
+  --color-brand-secondary: #A63A2E;
+  --color-brand-danger: #A63A2E;
+  --color-brand-success: #237A57;
+  /* Mesa reservada: dorado oscurecido, distinto del primario. */
+  --color-brand-tertiary: #8A5F24;
+  /* Mesa ocupada: la terracota de marca. */
+  --color-brand-occupied: #A95A44;
+  /* Dorado de marca, solo decorativo (punto del símbolo, filetes). */
+  --color-brand-accent: #C58A3A;
+
+  --color-brand-text: #0D2B36;
+  --color-brand-text-dim: #1E464F;
+  --color-brand-muted: #5A6E72;
+  --color-brand-outline: rgba(13, 43, 54, 0.12);
 }
 
 /**
- * Modo claro — hueso cálido, nunca blanco puro.
+ * Modo oscuro — azul noche.
  *
  * Tailwind genera las variables de arriba sobre `:root`; esta regla las
  * redefine con más especificidad (elemento + atributo) para que gane siempre,
@@ -31,51 +74,171 @@
  * App.tsx en <html> al arrancar y al cambiar el interruptor de Configuración;
  * el script bloqueante de index.html lo adelanta ANTES del primer pintado
  * para que no haya parpadeo del tema equivocado.
- *
- * El ámbar y el rojo se oscurecen aquí a propósito, no por gusto: el ámbar de
- * marca se usa como color de TEXTO en más de 90 sitios de la app (iconos
- * activos, pestañas, insignias), y sobre hueso claro el #f59e0b original cae
- * por debajo del contraste legible. #B45309 y #B91C1C sí lo cumplen.
  */
-html[data-theme="light"] {
-  --color-brand-bg: #F7F2E7;
-  --color-brand-surface: #FDFAF3;
-  --color-brand-surface-low: #F2ECDF;
-  --color-brand-surface-high: #FFFDF7;
-  --color-brand-surface-highest: #FFFFFB;
-  --color-brand-surface-lowest: #EAE1D2;
+html[data-theme="dark"] {
+  --color-brand-bg: #0D2B36;
+  --color-brand-surface: #12333F;
+  --color-brand-surface-low: #0F2F3A;
+  --color-brand-surface-high: #173B48;
+  --color-brand-surface-highest: #1E464F;
+  --color-brand-surface-lowest: #0A2530;
 
-  --color-brand-primary: #B45309;
-  --color-brand-primary-hover: #96420A;
-  --color-brand-secondary: #B91C1C;
-  --color-brand-tertiary: #B45309;
-  --color-brand-text: #2A241D;
-  --color-brand-text-dim: #6B6255;
-  --color-brand-muted: #8A8072;
-  --color-brand-outline: rgba(66, 50, 20, 0.12);
+  --color-brand-primary: #E0937A;
+  --color-brand-primary-hover: #EBA690;
+  --color-brand-secondary: #F08F80;
+  --color-brand-danger: #F08F80;
+  --color-brand-success: #5CC08F;
+  --color-brand-tertiary: #D9A55A;
+  --color-brand-occupied: #E0937A;
+  --color-brand-accent: #C58A3A;
 
-  --grid-dot: rgba(66, 50, 20, 0.08);
-  --scrollbar-track: #F2ECDF;
-  --scrollbar-thumb: rgba(66, 50, 20, 0.18);
-}
+  --color-brand-text: #F9F2E8;
+  --color-brand-text-dim: #DCD3C6;
+  --color-brand-muted: #A9B6B5;
+  --color-brand-outline: rgba(249, 242, 232, 0.1);
 
-/* Custom Grid Background styling (plano de mesas) */
-:root {
-  --grid-dot: rgba(255, 255, 255, 0.03);
-  --scrollbar-track: #101012;
-  --scrollbar-thumb: rgba(255, 255, 255, 0.1);
-  /* Le dice al navegador "esta página ya gestiona su propio claro/oscuro":
-     sin esto, algunos navegadores (sobre todo Chrome en Android) repintan la
-     página con un "oscuro automático" heurístico que no respeta estos
-     tokens — cambia colores por su cuenta, sin tocar el CSS. */
+  --grid-dot: rgba(249, 242, 232, 0.06);
+  --grid-line: rgba(249, 242, 232, 0.035);
+  --scrollbar-track: #0F2F3A;
+  --scrollbar-thumb: rgba(249, 242, 232, 0.16);
+
+  /* Plano */
+  --mesa-libre-fill: #F9F2E8;
+  --mesa-libre-fill-op: 0.1;
+  --mesa-libre-stroke: #DCD3C6;
+  --silla-fill: #F9F2E8;
+  --silla-fill-op: 0.08;
+  --silla-stroke: rgba(249, 242, 232, 0.55);
+  --muro: #DCD3C6;
+  --muro-rayado: rgba(13, 43, 54, 0.35);
+  --planta-hoja: #7FB08F;
+  --planta-fondo: rgba(127, 176, 143, 0.16);
+  --planta-maceta: #E0937A;
+  --sofa: #8FB3BA;
+  --barra: #DCD3C6;
+  --barra-canto: #D9A55A;
+  --etiqueta-zona: rgba(249, 242, 232, 0.4);
+
   color-scheme: dark;
 }
-html[data-theme="light"] {
+
+/* Variables del plano y de la rejilla, modo claro. */
+:root {
+  --grid-dot: rgba(13, 43, 54, 0.1);
+  --grid-line: rgba(13, 43, 54, 0.04);
+  --scrollbar-track: #F3EADD;
+  --scrollbar-thumb: rgba(13, 43, 54, 0.2);
+
+  /* Mueble: el tablero lleva el estado; las sillas son siempre neutras, así
+     el estado se lee en la mesa y no se confunde con el resto del mobiliario. */
+  --mesa-libre-fill: #FFFDF9;
+  --mesa-libre-fill-op: 1;
+  --mesa-libre-stroke: #1E464F;
+  --silla-fill: #1E464F;
+  --silla-fill-op: 0.1;
+  --silla-stroke: rgba(30, 70, 79, 0.7);
+
+  /* Decoración */
+  --muro: #0D2B36;
+  --muro-rayado: rgba(249, 242, 232, 0.18);
+  --planta-hoja: #3F6E50;
+  --planta-fondo: rgba(63, 110, 80, 0.12);
+  --planta-maceta: #A95A44;
+  --sofa: #1E464F;
+  --barra: #1E464F;
+  --barra-canto: #C58A3A;
+  --etiqueta-zona: rgba(13, 43, 54, 0.42);
+
+  /* Le dice al navegador "esta página ya gestiona su propio claro/oscuro":
+     sin esto, algunos navegadores (sobre todo Chrome en Android) repintan la
+     página con un "oscuro automático" heurístico que no respeta estos tokens. */
   color-scheme: light;
 }
+
+html,
+body {
+  background-color: var(--color-brand-bg);
+  color: var(--color-brand-text);
+}
+
+/* Titulares de marca. */
+.font-display {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+/* Cifras alineadas allí donde antes había una monoespaciada. */
+.font-mono {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+/* Plano: papel de arquitecto, rejilla fina con puntos en los cruces. */
 .grid-canvas {
-  background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
-  background-size: 24px 24px;
+  background-image:
+    radial-gradient(var(--grid-dot) 1px, transparent 1.2px),
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 24px 24px, 24px 24px, 24px 24px;
+  background-position: -12px -12px, 0 0, 0 0;
+}
+
+/* Muro con relleno rayado, como se dibuja un muro cortado en un plano. */
+.muro-plano {
+  background-color: var(--muro);
+  background-image: repeating-linear-gradient(
+    45deg,
+    var(--muro-rayado) 0 1.5px,
+    transparent 1.5px 6px
+  );
+  border-radius: 2px;
+}
+
+/*
+ * Estados de mesa. Cada uno se distingue también SIN color, por el relleno:
+ *   libre     → tablero claro y contorno fino
+ *   reservada → tablero tintado de dorado y contorno grueso (+ nombre del cliente)
+ *   ocupada   → tablero macizo en terracota (+ etiqueta «Ocupada»)
+ *   fuera     → tablero rayado y contorno discontinuo (+ «Fuera de servicio»)
+ */
+.mesa-libre {
+  --mesa-fill: var(--mesa-libre-fill);
+  --mesa-fill-op: var(--mesa-libre-fill-op);
+  --mesa-stroke: var(--mesa-libre-stroke);
+  --mesa-texto: var(--color-brand-text);
+  --mesa-texto-tenue: var(--color-brand-muted);
+  --mesa-halo: var(--color-brand-surface-lowest);
+}
+.mesa-reservada {
+  --mesa-fill: var(--color-brand-accent);
+  --mesa-fill-op: 0.3;
+  --mesa-stroke: var(--color-brand-tertiary);
+  --mesa-trazo: 2.4px;
+  --mesa-texto: var(--color-brand-text);
+  --mesa-texto-tenue: var(--color-brand-text-dim);
+  --mesa-halo: var(--color-brand-surface-lowest);
+}
+.mesa-ocupada {
+  --mesa-fill: var(--color-brand-primary);
+  --mesa-fill-op: 1;
+  --mesa-stroke: var(--color-brand-primary);
+  --mesa-trazo: 2px;
+  --mesa-texto: var(--color-brand-surface);
+  --mesa-texto-tenue: var(--color-brand-surface);
+  --mesa-halo: var(--color-brand-primary);
+}
+.mesa-fuera {
+  --mesa-fill: url(#mesa-rayado);
+  --mesa-fill-op: 1;
+  --mesa-stroke: var(--color-brand-muted);
+  --mesa-texto: var(--color-brand-muted);
+  --mesa-texto-tenue: var(--color-brand-muted);
+  --mesa-halo: var(--color-brand-surface-lowest);
+  opacity: 0.75;
+}
+.mesa-fuera svg :is(rect, circle, path) {
+  stroke-dasharray: 4 3;
 }
 
 /* Custom Scrollbar */

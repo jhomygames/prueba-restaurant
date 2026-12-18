@@ -45,7 +45,7 @@ const Tarjeta: React.FC<{
           {icono}
         </div>
         <div>
-          <h3 className="font-sans font-bold text-sm text-brand-text">{titulo}</h3>
+          <h3 className="font-display leading-none text-xl text-brand-text">{titulo}</h3>
           <p className="text-[10px] text-brand-muted">{subtitulo}</p>
         </div>
       </div>
@@ -59,7 +59,7 @@ const Badge: React.FC<{ activo: boolean; textoActivo: string }> = ({ activo, tex
   <span
     className={`text-[10px] font-mono font-bold px-2 py-1 rounded-full border whitespace-nowrap ${
       activo
-        ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
+        ? 'bg-brand-success/10 text-brand-success border-brand-success/30'
         : 'bg-brand-surface-high text-brand-muted border-brand-outline'
     }`}
   >
@@ -93,8 +93,8 @@ const Aviso: React.FC<{ estado: Estado }> = ({ estado }) =>
     <div
       className={`flex items-start gap-2 rounded-lg p-2.5 text-[11px] border ${
         estado.tipo === 'ok'
-          ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-300'
-          : 'bg-red-500/10 border-red-500/25 text-red-300'
+          ? 'bg-brand-success/10 border-brand-success/25 text-brand-success'
+          : 'bg-brand-danger/10 border-brand-danger/25 text-brand-danger'
       }`}
     >
       {estado.tipo === 'ok' ? (
@@ -633,7 +633,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onNotify, onRestaura
               {settings.whatsapp.webhookUrl}
             </code>
             <button onClick={copiarWebhook} className="p-1.5 rounded-lg border border-brand-outline hover:border-brand-primary/40 text-brand-text cursor-pointer" title="Copiar">
-              {copiado ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+              {copiado ? <Check className="w-3.5 h-3.5 text-brand-success" /> : <Copy className="w-3.5 h-3.5" />}
             </button>
           </div>
           <p className="text-[9px] text-brand-muted/70">
@@ -646,7 +646,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onNotify, onRestaura
             {ocupadoWa === 'save' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />} Guardar y validar
           </button>
           {settings.whatsapp.configured && (
-            <button onClick={desconectarWhatsApp} disabled={ocupadoWa !== null} className={`${btn} border border-red-500/25 text-red-400 hover:bg-red-500/10`}>
+            <button onClick={desconectarWhatsApp} disabled={ocupadoWa !== null} className={`${btn} border border-brand-danger/25 text-brand-danger hover:bg-brand-danger/10`}>
               Desconectar
             </button>
           )}
@@ -740,7 +740,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onNotify, onRestaura
                   className="p-1.5 rounded-lg border border-brand-outline hover:border-brand-primary/40 text-brand-text cursor-pointer"
                   title="Copiar dirección"
                 >
-                  {copiadoInteg === 'url' ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                  {copiadoInteg === 'url' ? <Check className="w-3.5 h-3.5 text-brand-success" /> : <Copy className="w-3.5 h-3.5" />}
                 </button>
               </div>
             </div>
@@ -759,7 +759,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onNotify, onRestaura
                     className="p-1.5 rounded-lg border border-brand-outline hover:border-brand-primary/40 text-brand-text cursor-pointer"
                     title="Copiar token"
                   >
-                    {copiadoInteg === 'token' ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                    {copiadoInteg === 'token' ? <Check className="w-3.5 h-3.5 text-brand-success" /> : <Copy className="w-3.5 h-3.5" />}
                   </button>
                 </div>
                 <p className="text-[9px] text-brand-muted/70">
@@ -783,7 +783,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onNotify, onRestaura
               <button onClick={regenerarToken} disabled={ocupadoInteg !== null} className={`${btn} bg-brand-surface-high border border-brand-outline text-brand-text hover:border-brand-primary/40`}>
                 {ocupadoInteg === 'rotate' ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4 text-brand-primary" />} Regenerar token
               </button>
-              <button onClick={desconectarIntegracion} disabled={ocupadoInteg !== null} className={`${btn} border border-red-500/25 text-red-400 hover:bg-red-500/10`}>
+              <button onClick={desconectarIntegracion} disabled={ocupadoInteg !== null} className={`${btn} border border-brand-danger/25 text-brand-danger hover:bg-brand-danger/10`}>
                 <Unplug className="w-4 h-4" /> Desconectar
               </button>
             </>
@@ -802,16 +802,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onNotify, onRestaura
           <div className="flex gap-0.5 p-0.5 bg-brand-surface border border-brand-outline rounded-lg">
             <button
               type="button"
-              onClick={() => onThemeChange('dark')}
-              title="Modo oscuro"
-              className={`px-2.5 py-1.5 rounded-md text-[10px] font-mono font-bold transition-colors cursor-pointer flex items-center gap-1.5 ${
-                theme === 'dark' ? 'bg-brand-primary/20 text-brand-primary' : 'text-brand-muted hover:text-brand-text'
-              }`}
-            >
-              <Moon className="w-3.5 h-3.5" /> OSCURO
-            </button>
-            <button
-              type="button"
               onClick={() => onThemeChange('light')}
               title="Modo claro"
               className={`px-2.5 py-1.5 rounded-md text-[10px] font-mono font-bold transition-colors cursor-pointer flex items-center gap-1.5 ${
@@ -819,6 +809,16 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onNotify, onRestaura
               }`}
             >
               <Sun className="w-3.5 h-3.5" /> CLARO
+            </button>
+            <button
+              type="button"
+              onClick={() => onThemeChange('dark')}
+              title="Modo oscuro"
+              className={`px-2.5 py-1.5 rounded-md text-[10px] font-mono font-bold transition-colors cursor-pointer flex items-center gap-1.5 ${
+                theme === 'dark' ? 'bg-brand-primary/20 text-brand-primary' : 'text-brand-muted hover:text-brand-text'
+              }`}
+            >
+              <Moon className="w-3.5 h-3.5" /> OSCURO
             </button>
           </div>
         </div>

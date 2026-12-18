@@ -246,7 +246,7 @@ export const TimelineMesa: React.FC<Props> = ({
                     {propioIni >= desde && propioIni <= hasta && (
                       <div
                         className={`absolute left-1 right-1 rounded-md border-2 border-dashed pointer-events-none flex items-center px-2 ${
-                          choque ? 'border-red-400/70 bg-red-500/15' : 'border-brand-primary bg-brand-primary/15'
+                          choque ? 'border-brand-danger/70 bg-brand-danger/15' : 'border-brand-primary bg-brand-primary/15'
                         }`}
                         style={{
                           top: y(propioIni),
@@ -254,7 +254,7 @@ export const TimelineMesa: React.FC<Props> = ({
                         }}
                       >
                         <span
-                          className={`text-[9px] font-mono font-bold ${choque ? 'text-red-300' : 'text-brand-primary'}`}
+                          className={`text-[9px] font-mono font-bold ${choque ? 'text-brand-danger' : 'text-brand-primary'}`}
                         >
                           {horaSeleccionada}–{aHora(propioFin)} · esta reserva
                         </span>
@@ -316,7 +316,7 @@ export const TimelineMesa: React.FC<Props> = ({
           </button>
 
           {choque ? (
-            <div className="flex items-start gap-2 rounded-lg p-2.5 text-[11px] border bg-red-500/10 border-red-500/25 text-red-300">
+            <div className="flex items-start gap-2 rounded-lg p-2.5 text-[11px] border bg-brand-danger/10 border-brand-danger/25 text-brand-danger">
               <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
               <span className="leading-relaxed">
                 De {horaSeleccionada} a {aHora(propioFin)} choca con la reserva de{' '}
