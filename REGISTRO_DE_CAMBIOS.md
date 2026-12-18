@@ -111,6 +111,93 @@ cree en su cuenta de Vapi. Rama `claude/project-thread-2o056i`. Detalle en `docs
 
 ---
 
+## Sesión 2026-12-18 · Recorte del código y restaurante ficticio (fase 3 del plan Cira)
+
+Objetivo: dejar un solo camino de datos (Supabase), versionar el esquema, crear el
+restaurante ficticio de la demo y quitar todo lo que la demo no usa. Las fases 4
+(identidad), 5 (Worker) y 6 (agente Cira) trabajan en paralelo en sus ramas; los
+nombres de ficheros, tablas y columnas se acordaron con ellas antes de escribir.
+
+### Esquema y semilla
+
+- `supabase/schema.sql`: no existía ningún SQL en el repo. Se **reconstruyó a partir de
+  lo que el código lee y escribe**, no de un volcado de producción (no se tocó esa base).
+  Idempotente, RLS activada sin políticas en las 12 tablas. Nuevas: `info_local`
+  (preguntas frecuentes del local, para la fase 6) y `mensajes_simulados` (bandeja de
+  avisos, contrato de la fase 5). `historial_reservas` gana `restaurante`.
+  `whatsapp_chat_historial` (de n8n) no entra.
+- `supabase/seed-demo.sql`: **Casa Olmo**, cocina de mercado en Madrid, todo inventado.
+  15 mesas en sala, barra y terraza; 33 platos con recetas inventadas y alérgenos
+  asignados según esas recetas, cubriendo los 14; un plato no disponible para probar que
+  el agente lo respeta; 19 entradas de información práctica; clientes y reservas de
+  relleno. Va dentro de `demo_reiniciar()` porque el Worker la llama cada noche.
+- `supabase/seed-pruebas.sql`: restaurante `pruebas` con horario amplio para los tests.
+  Antes las pruebas escribían en la base real del Rincón con fecha 2099 y dependían de
+  su horario; ahora no tocan ni la demo.
+
+### Retirado
+
+Capa de Airtable entera, `autoSync`, conectores de plataformas (TheFork, n8n, demo),
+recordatorios y reseñas reales (`internalJobs`), el WhatsApp antiguo, scripts de
+Airtable, blueprints de Make, la carta del Rincón, `src/config/menu.json`, los restos de
+Google AI Studio en `app/` y la dependencia `twilio`. En Configuración desaparecen las
+tarjetas de WhatsApp (Twilio) y de plataformas externas. Los documentos antiguos pasan a
+`docs/historico/`; CLAUDE.md queda solo con el estado vigente.
+
+`notificaciones.js` (llamaba a webhooks de n8n) y `transferToHuman.js` (Twilio) se
+sustituyen por `avisos.js`, que escribe en `mensajes_simulados`. Así `agente.js` ya no
+arrastra nada que no funcione en un Worker. Los avisos se esperan con `await` (nunca
+lanzan): en un Worker una promesa suelta puede cortarse al responder.
+
+Se mantiene `dialectoMarta.js` mientras el asistente Marta pueda seguir recibiendo
+llamadas: su apagado depende de pasos del dueño en Vapi.
+
+### Simulador
+
+`callSim.js` usaba `toolDispatcher` (Airtable): sus reservas nunca aparecían en el panel.
+Ahora ejecuta `agente.js`, el mismo código que la voz, con Claude Haiku 5.5
+(`CIRA_MODEL`). El guion provisional (`voicePrompt.js`) pasa a llamarse Cira, solo en
+español, con la zona horaria del local, el umbral real de grupos (10) y la herramienta
+de modificar. El guion definitivo es de la fase 6.
+
+### Fallos encontrados al probar (corregidos)
+
+- `restaurantes.duracion_reserva_min` **no se leía nunca**: `aRestaurante` no lo
+  mapeaba, así que lo guardado en Configuración no llegaba al cálculo de solapes, que
+  usaba siempre 120 minutos.
+- El esquema de herramientas llama al consentimiento `lopd_accepted`, pero `agente.js`
+  solo leía `lopd`: toda reserva hecha con ese esquema quedaba sin consentimiento y sin
+  aviso de confirmación. Ahora acepta los dos.
+- `historial_reservas` se escribía sin restaurante (estaba en la lista de tablas sin
+  tenant por herencia de n8n).
+- `PATCH /api/reservations/:id` con la misma mesa como principal y unida dejaba la
+  reserva «Mesa 7 + Mesa 7». Lo destapó `test-fusion-mesas`; ahora responde 409
+  `misma_mesa`.
+- Primera versión de la semilla: una reserva de cena caía en domingo, que no tiene cena.
+  Se separaron los días con comida de los días con cena.
+
+### Verificado
+
+- `schema.sql` y `seed-demo.sql` cargados **dos veces** en PostgreSQL 16 local sin
+  errores; todas las reservas de la semilla caen dentro de un turno; un rol sin permisos
+  recibe `permission denied` al llamar a `demo_reiniciar()`.
+- Con PostgREST 13 delante de esa base (y un proxy que imita `/rest/v1` de Supabase),
+  `agente.js` de punta a punta: disponibilidad, crear, modificar y anular por fecha
+  hablada, grupo de 12 derivado, lunes cerrado, carta sin gluten, plato no disponible
+  oculto y avisos escritos en la bandeja.
+- `test-solapes`, `test-silla-extra`, `test-dialecto-marta`, `test-fecha-hablada`, y con
+  el servidor en marcha `test-fusion-mesas`, `test-patch-reserva` y `test-turnos-api`:
+  todos en verde. `tsc --noEmit` y `vite build` del panel; `npm audit`: 0.
+- **No verificado**: una conversación real del simulador con Claude (no había clave de
+  Anthropic en el entorno) ni nada contra Supabase de verdad.
+
+### Estado
+
+Rama `claude/project-thread-m1xfuu`, en PR para revisión del dueño. Pendiente: crear el
+proyecto Supabase de demo y cargar el esquema y la semilla (necesita al dueño), borrar
+`dialectoMarta.js` tras el apagado de Marta, y que la fase 6 sustituya el guion
+provisional.
+
 ## Sesión 2026-12-17 · Higiene de seguridad (fase 1 del plan Cira)
 
 Primera fase del plan acordado para convertir Cira en demo de portafolio. Detalle y
