@@ -49,9 +49,9 @@ limiting de Cloudflare).
 **Presupuesto**: el crédito de Vapi son 8 $ prepagados sin recarga, así que el
 Worker lleva dos topes. `VOZ_MINUTOS_TOTAL` (50 min ≈ 5-6,5 $ a 0,10-0,13 $/min)
 es el total desde el despliegue y no se renueva: el contador vive en el Durable
-Object y sobrevive a la limpieza diaria. `VOZ_MINUTOS_DIA` (9 min, unas 3
-llamadas de 3 min) frena un pico. Cada llamada en vuelo reserva
-`VOZ_SEGUNDOS_MAX` (180 s). Cuando se agota cualquiera de los dos, `/api/voz/estado`
+Object y sobrevive a la limpieza diaria. `VOZ_MINUTOS_DIA` (10 min, dos
+llamadas de 5 min) frena un pico. Cada llamada en vuelo reserva
+`VOZ_SEGUNDOS_MAX` (300 s, el máximo de una llamada). Cuando se agota cualquiera de los dos, `/api/voz/estado`
 dice `sin_presupuesto` y la web enseña el vídeo o el chat de texto. Si se
 recarga Vapi, basta con subir `VOZ_MINUTOS_TOTAL` y desplegar.
 

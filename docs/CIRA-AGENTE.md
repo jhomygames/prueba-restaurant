@@ -84,7 +84,7 @@ visitante podría meter texto en el prompt. Ahora:
 
 ### Spam y gasto (con la fase 5)
 
-En el asistente, donde el navegador no puede cambiarlo: 3 minutos por llamada, cuelgue tras
+En el asistente, donde el navegador no puede cambiarlo: 5 minutos por llamada (decisión del dueño), cuelgue tras
 20 s de silencio, sin grabación, sin resumen ni evaluación posterior, y mensajes al navegador
 reducidos a estado, voz y transcripción. En el Worker: Turnstile, JWT de 2 minutos limitado al
 asistente y al origen, ticket de un solo uso, cuotas por IP, llamadas simultáneas y
@@ -135,9 +135,13 @@ que salir; si falla, el guion se ha vuelto demasiado desconfiado.
 - **Aún sin herramientas ni Server URL**: el conector de Vapi no deja meter herramientas en
   línea y no hay Worker desplegado. Se conectan con `node scripts/cira-vapi.mjs actualizar --si`
   en cuanto exista el Worker (así el secreto compartido no pasa por ningún chat).
-- **Por comprobar en el panel**: el conector no devuelve `maxDurationSeconds`, `silenceTimeoutSeconds`,
-  la grabación ni los planes de turno, así que no se ha podido verificar que se guardaran. El
-  `actualizar --si` los vuelve a mandar todos por la API.
+- **Sin aplicar todavía en Vapi (comprobado el 18-12)**: el conector de Vapi descarta en silencio
+  `maxDurationSeconds`, `silenceTimeoutSeconds`, `artifactPlan` (grabación), los planes de turno,
+  `clientMessages` y `endCallMessage`: el asistente completo releído no los tiene, así que rigen los
+  valores por defecto de Vapi (10 min y grabación activada). Hasta aplicarlos, no hacer llamadas
+  de prueba largas. Se aplican con `node scripts/cira-vapi.mjs actualizar --si` (manda la
+  configuración completa por la API) o a mano en el panel: Advanced → Max Duration 300 s,
+  Silence Timeout 20 s, Recording desactivado. El PATCH automático del Worker solo cambia `model`.
 
 ## Pasos del dueño (sábado)
 
