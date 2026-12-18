@@ -24,12 +24,6 @@ const ahoraSeg = () => Math.floor(Date.now() / 1000);
 const mesDe = (seg) => new Date(seg * 1000).toISOString().slice(0, 7);
 const diaDe = (seg) => new Date(seg * 1000).toISOString().slice(0, 10);
 
-/** Días que quedan en el mes (UTC), contando hoy. */
-function diasRestantesMes(seg) {
-  const d = new Date(seg * 1000);
-  const ultimo = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
-  return ultimo - d.getUTCDate() + 1;
-}
 
 export class Guardian extends DurableObject {
   constructor(ctx, env) {
@@ -83,17 +77,18 @@ export class Guardian extends DurableObject {
 
   // ---------- Voz: presupuesto, tickets y llamadas ----------
 
-  /** Segundos ya gastados (llamadas cerradas) en el mes, antes de hoy y hoy. */
+  /**
+   * Segundos ya gastados: hoy (de la tabla de llamadas) y en total desde el
+   * principio (contador en `estado`, que no se borra al limpiar llamadas
+   * antiguas: el crédito de Vapi es prepagado y no se renueva solo).
+   */
   _gastado(ahora) {
-    const inicioMes = Math.floor(Date.UTC(new Date(ahora * 1000).getUTCFullYear(), new Date(ahora * 1000).getUTCMonth(), 1) / 1000);
     const inicioDia = Math.floor(ahora / DIA) * DIA;
-    const mes = this.sql
-      .exec(`SELECT COALESCE(SUM(segundos), 0) AS s FROM llamadas WHERE inicio >= ? AND fin IS NOT NULL`, inicioMes)
-      .one().s;
     const hoy = this.sql
       .exec(`SELECT COALESCE(SUM(segundos), 0) AS s FROM llamadas WHERE inicio >= ? AND fin IS NOT NULL`, inicioDia)
       .one().s;
-    return { mes, hoy, antesDeHoy: mes - hoy };
+    const total = Number(this.sql.exec(`SELECT valor FROM estado WHERE clave = 'voz_segundos_total'`).toArray()[0]?.valor || 0);
+    return { hoy, total };
   }
 
   /**
@@ -112,18 +107,16 @@ export class Guardian extends DurableObject {
   }
 
   /**
-   * Cuánta voz queda hoy. El presupuesto del mes se reparte por días (lo que
-   * queda del mes entre los días que quedan) para que un pico de una tarde no
-   * se coma el mes entero.
+   * Cuánta voz queda ahora. Dos topes: el crédito total (`minutosTotal`, lo
+   * que hay cargado en Vapi menos un margen) y uno diario (`minutosDia`) para
+   * que una tarde de abuso no se coma todo el crédito. Lo reservado por las
+   * llamadas en vuelo cuenta como gastado a la duración máxima.
    */
-  _cupoHoy(ahora, { minutosMes, segundosMax }) {
+  _cupoHoy(ahora, { minutosTotal, minutosDia, segundosMax }) {
     const g = this._gastado(ahora);
-    const totalMes = minutosMes * 60;
-    const restanteMes = Math.max(0, totalMes - g.antesDeHoy);
-    const cupoDia = restanteMes / diasRestantesMes(ahora);
     const reservado = this._enVuelo(ahora, segundosMax) * segundosMax;
-    const libreHoy = Math.max(0, Math.min(cupoDia - g.hoy, totalMes - g.mes) - reservado);
-    return { libreHoy, gastadoMes: g.mes, totalMes };
+    const libreHoy = Math.max(0, Math.min(minutosDia * 60 - g.hoy, minutosTotal * 60 - g.total) - reservado);
+    return { libreHoy, gastadoTotal: g.total };
   }
 
   estadoVoz(opciones) {
@@ -133,8 +126,8 @@ export class Guardian extends DurableObject {
     return {
       disponible: cupo.libreHoy >= opciones.segundosMax && enVuelo < opciones.simultaneas,
       minutosLibresHoy: Math.floor(cupo.libreHoy / 60),
-      minutosGastadosMes: Math.round(cupo.gastadoMes / 60),
-      minutosMes: opciones.minutosMes,
+      minutosGastados: Math.round(cupo.gastadoTotal / 60),
+      minutosTotal: opciones.minutosTotal,
       ocupado: enVuelo >= opciones.simultaneas,
     };
   }
@@ -144,7 +137,7 @@ export class Guardian extends DurableObject {
    * este orden porque cada una explica mejor al visitante qué pasa: primero su
    * propio límite, luego si la línea está ocupada, luego el presupuesto.
    */
-  emitirTicket({ ip, ttlSeg, segundosMax, minutosMes, simultaneas, porIpDia }) {
+  emitirTicket({ ip, ttlSeg, segundosMax, minutosTotal, minutosDia, simultaneas, porIpDia }) {
     const ahora = ahoraSeg();
     const claveIp = `voz:ip:${ip}`;
     const ventanaDia = Math.floor(ahora / DIA);
@@ -155,7 +148,7 @@ export class Guardian extends DurableObject {
 
     if (this._enVuelo(ahora, segundosMax) >= simultaneas) return { ok: false, motivo: "ocupado" };
 
-    const cupo = this._cupoHoy(ahora, { minutosMes, segundosMax });
+    const cupo = this._cupoHoy(ahora, { minutosTotal, minutosDia, segundosMax });
     if (cupo.libreHoy < segundosMax) return { ok: false, motivo: "sin_presupuesto" };
 
     // Solo se descuenta del cupo de la IP cuando de verdad se le da un ticket.
@@ -218,6 +211,16 @@ export class Guardian extends DurableObject {
     if (!callId) return { ok: false };
     const s = Math.max(0, Math.ceil(Number(segundos) || 0));
     const ahora = ahoraSeg();
+    // Al total solo se suma la diferencia, por si Vapi repite el informe final.
+    const antes = this.sql.exec(`SELECT segundos FROM llamadas WHERE call_id = ?`, callId).toArray()[0]?.segundos || 0;
+    if (s > antes) {
+      this.sql.exec(
+        `INSERT INTO estado (clave, valor) VALUES ('voz_segundos_total', ?)
+         ON CONFLICT (clave) DO UPDATE SET valor = CAST(valor AS INTEGER) + ?`,
+        String(s - antes),
+        s - antes
+      );
+    }
     this.sql.exec(
       `INSERT INTO llamadas (call_id, inicio, fin, segundos) VALUES (?, ?, ?, ?)
        ON CONFLICT (call_id) DO UPDATE SET fin = excluded.fin, segundos = excluded.segundos`,

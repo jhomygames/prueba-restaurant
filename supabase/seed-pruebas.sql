@@ -6,7 +6,7 @@
 -- este restaurante aparte, con un horario amplio y fijo: comida 13:00-16:30 y
 -- cena 20:00-23:30 todos los días (hora_fin = última hora admitida).
 --
--- Copia el plano de `casa-olmo`, así que hay que cargar antes
+-- Copia el plano de `bomakafe`, así que hay que cargar antes
 -- supabase/schema.sql y supabase/seed-demo.sql. No cargar en la base pública
 -- de la demo si no se van a correr pruebas allí.
 --
@@ -37,8 +37,8 @@ insert into turnos (restaurante, nombre, hora_inicio, hora_fin, dias, activo) va
 
 insert into mesas (restaurante, nombre, capacidad, zona, estado, pos_x, pos_y, forma, rotacion)
 select 'pruebas', nombre, capacidad, zona, 'Libre', pos_x, pos_y, forma, rotacion
-from mesas where restaurante = 'casa-olmo';
+from mesas where restaurante = 'bomakafe';
 
 insert into carta (restaurante, categoria, nombre, descripcion, precio, alergenos, destacado, disponible, orden)
 select 'pruebas', categoria, nombre, descripcion, precio, alergenos, destacado, disponible, orden
-from carta where restaurante = 'casa-olmo';
+from carta where restaurante = 'bomakafe';
