@@ -117,7 +117,10 @@ export function construirAsistente({ filas, urlWorker, secretoHerramientas, perf
     firstMessageMode: "assistant-speaks-first",
     model,
     voice: { ...VOZ_POR_DEFECTO, ...voz },
-    transcriber: p.transcriber,
+    // Deepgram Nova-3 admite keyterm: ayuda a reconocer el nombre del local y de Cira.
+    transcriber: p.transcriber.provider === "deepgram" && p.transcriber.model === "nova-3"
+      ? { ...p.transcriber, keyterm: ["Cira", filas?.restaurante?.nombre].filter(Boolean) }
+      : p.transcriber,
     startSpeakingPlan: p.startSpeakingPlan,
     // Corte rápido cuando el visitante habla encima. Una palabra (y no cero)
     // para que un «ajá» o un ruido no la interrumpa; María usaba dos.

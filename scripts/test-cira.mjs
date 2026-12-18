@@ -12,7 +12,7 @@ import {
 } from "../agente-cira/index.js";
 import { analizarLatencia } from "../agente-cira/latencia.js";
 
-const filas = JSON.parse(fs.readFileSync(new URL("../agente-cira/ejemplo/casa-olmo.json", import.meta.url)));
+const filas = JSON.parse(fs.readFileSync(new URL("../agente-cira/ejemplo/bomakafe.json", import.meta.url)));
 const HOY = "2026-12-18"; // viernes
 let n = 0;
 const t = (nombre, fn) => { fn(); n++; console.log(`✔ ${nombre}`); };
@@ -66,10 +66,10 @@ t("alérgenos: nombres del panel → códigos", () => {
   assert.equal(codigoAlergeno("Lácteos"), "lacteos");
   assert.equal(codigoAlergeno("Trigo"), null);
   const usados = new Set(filas.carta.flatMap((p) => p.alergenos.map(codigoAlergeno)));
-  assert.equal(usados.size, ALERGENOS.length, "la carta de Casa Olmo cubre los 14");
+  assert.equal(usados.size, ALERGENOS.length, "la carta de Bomakafe cubre los 14");
 });
 
-t("conocimiento de Casa Olmo", () => {
+t("conocimiento de Bomakafe", () => {
   const { texto, resumen } = construirConocimiento(filas);
   assert.equal(resumen.platos, 32); assert.equal(resumen.info, 19);
   assert.match(texto, /Cerrado: lunes/);

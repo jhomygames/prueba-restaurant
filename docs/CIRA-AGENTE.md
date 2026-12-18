@@ -1,6 +1,6 @@
 # Cira: el agente de voz de la demo (fase 6)
 
-Cira es la recepcionista virtual del restaurante ficticio **Casa Olmo**. Atiende por
+Cira es la recepcionista virtual del restaurante ficticio **Bomakafe**. Atiende por
 **llamada web** (Vapi, sin número de teléfono) y por los chats simulados de la web, siempre
 con el mismo guion. Este documento explica qué hay en el repo, cómo encaja con el Worker de
 la fase 5 y qué tiene que hacer el dueño en su cuenta de Vapi.
@@ -17,7 +17,7 @@ la fase 5 y qué tiene que hacer el dueño en su cuenta de Vapi.
 | `agente-cira/asistente.js` | Configuración del asistente de Vapi (`construirAsistente`) y cuerpo del PATCH cuando cambian los datos (`cuerpoActualizacion`). |
 | `agente-cira/latencia.js` | Análisis turno a turno de la latencia de una llamada real. |
 | `agente-cira/asistente.ejemplo.json` | La configuración completa generada, para revisarla sin ejecutar nada. |
-| `agente-cira/ejemplo/casa-olmo.json` | Copia del seed de la fase 3 para pruebas sin red. La fuente de verdad es la base. |
+| `agente-cira/ejemplo/bomakafe.json` | Copia del seed de la fase 3 para pruebas sin red. La fuente de verdad es la base. |
 | `scripts/cira-vapi.mjs` | `plan`, `crear --si`, `actualizar --si`, `latencia <callId>`. |
 | `scripts/test-cira.mjs` | Pruebas sin red de todo lo anterior. |
 | `scripts/test-inyeccion/` | Batería repetible de 29 ataques de prompt injection (`ataques.json` + `run.mjs`). |
@@ -123,8 +123,8 @@ que salir; si falla, el guion se ha vuelto demasiado desconfiado.
 
 - **Organización**: la de la cuenta del dueño para Cira (org `dd33d558-…`), con 8 $ de crédito
   prepagado. Cira se crea y se gestiona solo ahí; nada de la organización de Marta.
-- **Asistente creado**: «Cira · demo Casa Olmo», id `455daeca-8188-408c-8875-c5481b044094`, con
-  el guion y el conocimiento de Casa Olmo, Claude Haiku 5.5 sin razonamiento, Deepgram Nova-3 en
+- **Asistente creado**: «Cira · demo Bomakafe» (renombrado de Casa Olmo el 18-12, con guion, primer mensaje y keyterms de Deepgram ya aplicados), id `455daeca-8188-408c-8875-c5481b044094`, con
+  el guion y el conocimiento de Bomakafe, Claude Haiku 5.5 sin razonamiento, Deepgram Nova-3 en
   español y la voz «sarah» de ElevenLabs Flash v2.5.
 - **Tomado de María** («Recepcionista Restaurante (sandbox)», misma organización): la voz «sarah»,
   `optimizeStreamingLatency: 3` y los tiempos de fin de turno por puntuación (0,3 s), sin
