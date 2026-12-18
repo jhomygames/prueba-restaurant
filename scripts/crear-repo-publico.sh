@@ -67,6 +67,10 @@ while IFS= read -r enlace; do
 done < <(grep -oE '\]\(([^)#:]+)\)' "$DESTINO/README.md" | sed -E 's/^\]\(//; s/\)$//' | sort -u)
 [ "$ROTOS" = 0 ] || { echo "ERROR: el README enlaza ficheros que no se publican." >&2; rm -rf "$DESTINO"; exit 1; }
 
+echo "→ Ficheros que citan rutas no publicadas (aviso, no bloquea)…"
+CITAS="$(grep -vE '^\s*(#|$)' "$EXCLUIR" | sed -E 's/\s*#.*//; s/[.]/\\./g' | paste -sd'|' -)"
+grep -RIlE "$CITAS" "$DESTINO" --exclude-dir=.git --exclude=package-lock.json | sed "s#^$DESTINO/#   #" || echo "   ninguno"
+
 echo "→ Commit único…"
 git -C "$DESTINO" init -q -b main
 git -C "$DESTINO" add -A
