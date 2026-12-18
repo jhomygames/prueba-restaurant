@@ -112,14 +112,17 @@ van con `wrangler secret put` o en los paneles de cada servicio.
    ```
 7. **Variables** en `worker/wrangler.toml`: en `ALLOWED_ORIGINS`, los orígenes
    de la web (`https://<proyecto>.web.app,https://<proyecto>.firebaseapp.com`);
-   `TURNSTILE_HOSTNAMES` con esos hostnames sin `https://`; `VAPI_ASSISTANT_ID`.
+   `TURNSTILE_HOSTNAMES` con esos hostnames sin `https://`. `VAPI_ASSISTANT_ID`
+   ya apunta a Cira (`455daeca-8188-408c-8875-c5481b044094`).
 8. **Desplegar**: `npm run deploy`. Copiar la URL que da
    (`https://cira-demo.<cuenta>.workers.dev`) en `WORKER_URL` y desplegar otra
    vez. Comprobar `https://…workers.dev/health`: todo en `true`.
 9. **Asistente Cira**: su *Server URL* es `<WORKER_URL>/vapi/eventos` y sus
-   herramientas `<WORKER_URL>/vapi/tools`, ambas con el `VAPI_WEBHOOK_SECRET`
-   (lo deja preparado la fase 6). En la clave **pública** de Vapi, limitar los
-   orígenes a los de la web.
+   herramientas `<WORKER_URL>/vapi/tools`, ambas con el `VAPI_WEBHOOK_SECRET`.
+   Se conectan con `WORKER_URL=… VAPI_WEBHOOK_SECRET=… node scripts/cira-vapi.mjs actualizar --si`
+   (fase 6). En la clave **pública** de Vapi, limitar los orígenes a los de la
+   web y el asistente a `455daeca-8188-408c-8875-c5481b044094` (el Worker ya
+   firma sus JWT con esas mismas restricciones).
 10. **Panel**: en `app/`, copiar `.env.demo.example` a `.env.demo` con la URL
     del Worker y la site key de Turnstile; `npm install && npm run build -- --mode demo`.
     Copiar `app/dist/` a `public/cira/` del repo de la web y añadir a su
