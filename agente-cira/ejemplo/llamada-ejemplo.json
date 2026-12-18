@@ -1,0 +1,5 @@
+{"startedAt":"2026-12-20T10:00:00Z","endedAt":"2026-12-20T10:02:10Z","cost":0.21,"endedReason":"customer-ended-call",
+"artifact":{"performanceMetrics":{"turnLatencies":[
+{"transcriberLatency":250,"endpointingLatency":300,"modelLatency":520,"voiceLatency":180,"turnLatency":1210},
+{"transcriberLatency":230,"endpointingLatency":0,"modelLatency":610,"voiceLatency":200,"turnLatency":1350,"unmeasured":["endpointingLatency"]},
+{"transcriberLatency":270,"endpointingLatency":420,"modelLatency":900,"voiceLatency":210,"turnLatency":1900}]}}}

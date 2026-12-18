@@ -1,0 +1,571 @@
+{
+  "_origen": "Copia de supabase/seed-demo.sql (fase 3) para pruebas sin red. La fuente de verdad es la base.",
+  "restaurante": {
+    "slug": "casa-olmo",
+    "nombre": "Casa Olmo",
+    "zona_horaria": "Europe/Madrid",
+    "direccion": "Calle de los Almendros, 14, Madrid",
+    "telefono_publico": null,
+    "email": "hola@casaolmo.example"
+  },
+  "carta": [
+    {
+      "categoria": "Para compartir",
+      "nombre": "Pan de masa madre",
+      "descripcion": "Pan de trigo de masa madre con aceite de oliva virgen extra.",
+      "precio": 3.5,
+      "alergenos": [
+        "Gluten"
+      ],
+      "destacado": false,
+      "disponible": true,
+      "orden": 10
+    },
+    {
+      "categoria": "Para compartir",
+      "nombre": "Altramuces aliñados",
+      "descripcion": "Altramuces con comino, ajo y pimentón.",
+      "precio": 3,
+      "alergenos": [
+        "Altramuces"
+      ],
+      "destacado": false,
+      "disponible": true,
+      "orden": 11
+    },
+    {
+      "categoria": "Para compartir",
+      "nombre": "Croquetas de jamón ibérico",
+      "descripcion": "Seis croquetas cremosas de bechamel, rebozadas en huevo y pan rallado.",
+      "precio": 9.5,
+      "alergenos": [
+        "Gluten",
+        "Lácteos",
+        "Huevos"
+      ],
+      "destacado": true,
+      "disponible": true,
+      "orden": 12
+    },
+    {
+      "categoria": "Para compartir",
+      "nombre": "Hummus con crudités",
+      "descripcion": "Crema de garbanzo con tahini de sésamo, zanahoria, pepino y apio en bastones.",
+      "precio": 8,
+      "alergenos": [
+        "Sésamo",
+        "Apio"
+      ],
+      "destacado": false,
+      "disponible": true,
+      "orden": 13
+    },
+    {
+      "categoria": "Para compartir",
+      "nombre": "Burrata con pesto de almendra",
+      "descripcion": "Burrata fresca con pesto de albahaca, almendra y queso curado.",
+      "precio": 13,
+      "alergenos": [
+        "Lácteos",
+        "Frutos de cáscara"
+      ],
+      "destacado": false,
+      "disponible": true,
+      "orden": 14
+    },
+    {
+      "categoria": "Para compartir",
+      "nombre": "Calamares a la andaluza",
+      "descripcion": "Calamar enharinado y frito, con alioli de la casa (lleva huevo).",
+      "precio": 11.5,
+      "alergenos": [
+        "Moluscos",
+        "Gluten",
+        "Huevos"
+      ],
+      "destacado": false,
+      "disponible": true,
+      "orden": 15
+    },
+    {
+      "categoria": "Para compartir",
+      "nombre": "Mejillones al vapor",
+      "descripcion": "Mejillones al vapor con laurel y limón.",
+      "precio": 10,
+      "alergenos": [
+        "Moluscos"
+      ],
+      "destacado": false,
+      "disponible": false,
+      "orden": 16
+    },
+    {
+      "categoria": "Para compartir",
+      "nombre": "Tortilla de patata",
+      "descripcion": "Tortilla jugosa de patata y cebolla.",
+      "precio": 8.5,
+      "alergenos": [
+        "Huevos"
+      ],
+      "destacado": false,
+      "disponible": true,
+      "orden": 17
+    },
+    {
+      "categoria": "Entrantes",
+      "nombre": "Gazpacho andaluz",
+      "descripcion": "Tomate, pimiento, pepino, pan y vinagre de Jerez.",
+      "precio": 6.5,
+      "alergenos": [
+        "Gluten",
+        "Sulfitos"
+      ],
+      "destacado": false,
+      "disponible": true,
+      "orden": 20
+    },
+    {
+      "categoria": "Entrantes",
+      "nombre": "Ensalada de tomate y bonito",
+      "descripcion": "Tomate de temporada, cebolla morada y ventresca de bonito en aceite.",
+      "precio": 12.5,
+      "alergenos": [
+        "Pescado"
+      ],
+      "destacado": false,
+      "disponible": true,
+      "orden": 21
+    },
+    {
+      "categoria": "Principales",
+      "nombre": "Arroz meloso de verduras",
+      "descripcion": "Arroz con verduras de temporada y caldo vegetal con apio. Vegano.",
+      "precio": 16,
+      "alergenos": [
+        "Apio"
+      ],
+      "destacado": false,
+      "disponible": true,
+      "orden": 30
+    },
+    {
+      "categoria": "Principales",
+      "nombre": "Arroz negro con sepia",
+      "descripcion": "Arroz en tinta con sepia, fumet de pescado y gambas, y alioli (lleva huevo).",
+      "precio": 18.5,
+      "alergenos": [
+        "Moluscos",
+        "Crustáceos",
+        "Pescado",
+        "Huevos"
+      ],
+      "destacado": true,
+      "disponible": true,
+      "orden": 31
+    },
+    {
+      "categoria": "Principales",
+      "nombre": "Lubina a la brasa",
+      "descripcion": "Lubina con verduras asadas y aceite de hierbas.",
+      "precio": 21,
+      "alergenos": [
+        "Pescado"
+      ],
+      "destacado": false,
+      "disponible": true,
+      "orden": 32
+    },
+    {
+      "categoria": "Principales",
+      "nombre": "Bacalao confitado con pisto",
+      "descripcion": "Lomo de bacalao confitado sobre pisto de verduras.",
+      "precio": 19.5,
+      "alergenos": [
+        "Pescado"
+      ],
+      "destacado": false,
+      "disponible": true,
+      "orden": 33
+    },
+    {
+      "categoria": "Principales",
+      "nombre": "Pollo de corral al limón",
+      "descripcion": "Pollo asado al limón y tomillo con patatas panaderas.",
+      "precio": 15.5,
+      "alergenos": [],
+      "destacado": false,
+      "disponible": true,
+      "orden": 34
+    },
+    {
+      "categoria": "Principales",
+      "nombre": "Presa ibérica con mostaza antigua",
+      "descripcion": "Presa a la brasa con salsa de mostaza antigua y vino blanco.",
+      "precio": 20,
+      "alergenos": [
+        "Mostaza",
+        "Sulfitos"
+      ],
+      "destacado": false,
+      "disponible": true,
+      "orden": 35
+    },
+    {
+      "categoria": "Principales",
+      "nombre": "Hamburguesa Casa Olmo",
+      "descripcion": "Ternera, queso curado y salsa de mostaza en pan brioche con sésamo.",
+      "precio": 14.5,
+      "alergenos": [
+        "Gluten",
+        "Lácteos",
+        "Huevos",
+        "Sésamo",
+        "Mostaza"
+      ],
+      "destacado": false,
+      "disponible": true,
+      "orden": 36
+    },
+    {
+      "categoria": "Principales",
+      "nombre": "Lasaña de berenjena",
+      "descripcion": "Capas de berenjena asada con ricotta y tomate, sin pasta. Vegetariana.",
+      "precio": 14,
+      "alergenos": [
+        "Lácteos"
+      ],
+      "destacado": false,
+      "disponible": true,
+      "orden": 37
+    },
+    {
+      "categoria": "Principales",
+      "nombre": "Curry de garbanzos",
+      "descripcion": "Garbanzos y espinacas con leche de coco y anacardos. Vegano.",
+      "precio": 13.5,
+      "alergenos": [
+        "Frutos de cáscara"
+      ],
+      "destacado": false,
+      "disponible": true,
+      "orden": 38
+    },
+    {
+      "categoria": "Principales",
+      "nombre": "Tallarines con tofu y cacahuete",
+      "descripcion": "Tallarines de trigo salteados con tofu, verduras, salsa de soja, cacahuete y aceite de sésamo. Vegano.",
+      "precio": 13.5,
+      "alergenos": [
+        "Gluten",
+        "Soja",
+        "Cacahuetes",
+        "Sésamo"
+      ],
+      "destacado": false,
+      "disponible": true,
+      "orden": 39
+    },
+    {
+      "categoria": "Menú infantil",
+      "nombre": "Macarrones con tomate",
+      "descripcion": "Pasta de trigo con salsa de tomate casera.",
+      "precio": 7.5,
+      "alergenos": [
+        "Gluten"
+      ],
+      "destacado": false,
+      "disponible": true,
+      "orden": 50
+    },
+    {
+      "categoria": "Menú infantil",
+      "nombre": "Escalope de pollo con patatas",
+      "descripcion": "Pechuga empanada con huevo y pan rallado, con patatas fritas.",
+      "precio": 8.5,
+      "alergenos": [
+        "Gluten",
+        "Huevos"
+      ],
+      "destacado": false,
+      "disponible": true,
+      "orden": 51
+    },
+    {
+      "categoria": "Postres",
+      "nombre": "Tarta de queso al horno",
+      "descripcion": "Tarta de queso cremosa con base de galleta.",
+      "precio": 6.5,
+      "alergenos": [
+        "Lácteos",
+        "Huevos",
+        "Gluten"
+      ],
+      "destacado": true,
+      "disponible": true,
+      "orden": 60
+    },
+    {
+      "categoria": "Postres",
+      "nombre": "Coulant de chocolate",
+      "descripcion": "Bizcocho de chocolate con centro fundido y helado de vainilla.",
+      "precio": 7,
+      "alergenos": [
+        "Gluten",
+        "Huevos",
+        "Lácteos",
+        "Soja"
+      ],
+      "destacado": false,
+      "disponible": true,
+      "orden": 61
+    },
+    {
+      "categoria": "Postres",
+      "nombre": "Torrija con helado de turrón",
+      "descripcion": "Torrija caramelizada con helado de turrón de almendra.",
+      "precio": 6.5,
+      "alergenos": [
+        "Gluten",
+        "Lácteos",
+        "Huevos",
+        "Frutos de cáscara"
+      ],
+      "destacado": false,
+      "disponible": true,
+      "orden": 62
+    },
+    {
+      "categoria": "Postres",
+      "nombre": "Sorbete de limón al cava",
+      "descripcion": "Sorbete de limón con un toque de cava.",
+      "precio": 5,
+      "alergenos": [
+        "Sulfitos"
+      ],
+      "destacado": false,
+      "disponible": true,
+      "orden": 63
+    },
+    {
+      "categoria": "Postres",
+      "nombre": "Fruta de temporada",
+      "descripcion": "Fruta fresca cortada.",
+      "precio": 4.5,
+      "alergenos": [],
+      "destacado": false,
+      "disponible": true,
+      "orden": 64
+    },
+    {
+      "categoria": "Bebidas",
+      "nombre": "Agua mineral",
+      "descripcion": "Botella de 50 cl, natural o con gas.",
+      "precio": 2.5,
+      "alergenos": [],
+      "destacado": false,
+      "disponible": true,
+      "orden": 70
+    },
+    {
+      "categoria": "Bebidas",
+      "nombre": "Refresco",
+      "descripcion": "Cola, naranja o limón.",
+      "precio": 2.8,
+      "alergenos": [],
+      "destacado": false,
+      "disponible": true,
+      "orden": 71
+    },
+    {
+      "categoria": "Bebidas",
+      "nombre": "Caña de cerveza",
+      "descripcion": "Cerveza de barril.",
+      "precio": 2.8,
+      "alergenos": [
+        "Gluten"
+      ],
+      "destacado": false,
+      "disponible": true,
+      "orden": 72
+    },
+    {
+      "categoria": "Bebidas",
+      "nombre": "Copa de vino tinto",
+      "descripcion": "Tinto crianza de la casa.",
+      "precio": 4,
+      "alergenos": [
+        "Sulfitos"
+      ],
+      "destacado": false,
+      "disponible": true,
+      "orden": 73
+    },
+    {
+      "categoria": "Bebidas",
+      "nombre": "Café solo",
+      "descripcion": "Café de especialidad.",
+      "precio": 1.8,
+      "alergenos": [],
+      "destacado": false,
+      "disponible": true,
+      "orden": 74
+    },
+    {
+      "categoria": "Bebidas",
+      "nombre": "Café con leche",
+      "descripcion": "Con leche de vaca; también con bebida de avena si se pide.",
+      "precio": 2,
+      "alergenos": [
+        "Lácteos"
+      ],
+      "destacado": false,
+      "disponible": true,
+      "orden": 75
+    }
+  ],
+  "turnos": [
+    {
+      "nombre": "comida",
+      "hora_inicio": "13:00",
+      "hora_fin": "15:30",
+      "dias": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "activo": true
+    },
+    {
+      "nombre": "cena",
+      "hora_inicio": "20:00",
+      "hora_fin": "22:30",
+      "dias": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "activo": true
+    }
+  ],
+  "infoLocal": [
+    {
+      "clave": "direccion",
+      "pregunta": "¿Dónde está el restaurante?",
+      "respuesta": "En la calle de los Almendros, 14, en Madrid. Es una dirección de demostración: Casa Olmo es un restaurante ficticio.",
+      "orden": 10
+    },
+    {
+      "clave": "como_llegar",
+      "pregunta": "¿Cómo se llega?",
+      "respuesta": "A cinco minutos andando de la parada de metro y de autobús más cercanas. El local está a pie de calle.",
+      "orden": 20
+    },
+    {
+      "clave": "parking",
+      "pregunta": "¿Hay aparcamiento?",
+      "respuesta": "No tenemos aparcamiento propio. Hay un aparcamiento público a unos doscientos metros.",
+      "orden": 30
+    },
+    {
+      "clave": "accesibilidad",
+      "pregunta": "¿Es accesible en silla de ruedas?",
+      "respuesta": "Sí. La entrada no tiene escalones, toda la sala está en planta baja y hay un baño adaptado.",
+      "orden": 40
+    },
+    {
+      "clave": "terraza",
+      "pregunta": "¿Tenéis terraza?",
+      "respuesta": "Sí, abierta todo el año y con estufas en invierno. Las mesas de terraza se piden al reservar y dependen del tiempo: si llueve, os sentamos dentro.",
+      "orden": 50
+    },
+    {
+      "clave": "mascotas",
+      "pregunta": "¿Se admiten mascotas?",
+      "respuesta": "Los perros son bienvenidos en la terraza. Dentro de la sala solo se admiten perros de asistencia.",
+      "orden": 60
+    },
+    {
+      "clave": "ninos",
+      "pregunta": "¿Hay opciones para niños?",
+      "respuesta": "Sí, hay menú infantil y tronas. Si necesitáis trona, decidlo al reservar.",
+      "orden": 70
+    },
+    {
+      "clave": "alergias",
+      "pregunta": "¿Cómo gestionáis las alergias?",
+      "respuesta": "La carta indica los catorce alérgenos de cada plato. La cocina es compartida, así que no podemos garantizar la ausencia total de trazas. Ante una alergia grave, confirmadlo siempre con el personal de sala al llegar.",
+      "orden": 80
+    },
+    {
+      "clave": "dietas",
+      "pregunta": "¿Hay opciones veganas, vegetarianas o sin gluten?",
+      "respuesta": "Sí. Hay platos veganos y vegetarianos indicados en la carta, y varios platos sin gluten. La cocina es compartida, así que para celiaquía conviene avisar al reservar.",
+      "orden": 90
+    },
+    {
+      "clave": "duracion_mesa",
+      "pregunta": "¿Cuánto tiempo tenemos la mesa?",
+      "respuesta": "La mesa se reserva para unas dos horas.",
+      "orden": 100
+    },
+    {
+      "clave": "retraso",
+      "pregunta": "¿Cuánto esperáis si llegamos tarde?",
+      "respuesta": "Guardamos la mesa quince minutos. Si vais a llegar más tarde, avisad y lo intentamos mantener.",
+      "orden": 110
+    },
+    {
+      "clave": "cancelacion",
+      "pregunta": "¿Cómo cambio o anulo una reserva?",
+      "respuesta": "Se puede cambiar o anular sin coste hasta dos horas antes, con el código de la reserva.",
+      "orden": 120
+    },
+    {
+      "clave": "grupos",
+      "pregunta": "¿Aceptáis grupos grandes?",
+      "respuesta": "Hasta nueve personas se reserva normalmente. Los grupos de diez o más los organiza directamente el equipo, con menú cerrado.",
+      "orden": 130
+    },
+    {
+      "clave": "celebraciones",
+      "pregunta": "¿Puedo traer una tarta o celebrar un cumpleaños?",
+      "respuesta": "Sí. Podéis traer vuestra tarta avisando al reservar; no cobramos por servirla y ponemos velas.",
+      "orden": 140
+    },
+    {
+      "clave": "pago",
+      "pregunta": "¿Qué formas de pago aceptáis?",
+      "respuesta": "Tarjeta, pago con el móvil y efectivo. Se puede pagar por separado.",
+      "orden": 150
+    },
+    {
+      "clave": "precio_medio",
+      "pregunta": "¿Cuál es el precio medio?",
+      "respuesta": "Entre treinta y cuarenta euros por persona, con bebida.",
+      "orden": 160
+    },
+    {
+      "clave": "wifi",
+      "pregunta": "¿Hay wifi?",
+      "respuesta": "Sí, wifi gratuito para clientes.",
+      "orden": 170
+    },
+    {
+      "clave": "vestimenta",
+      "pregunta": "¿Hay código de vestimenta?",
+      "respuesta": "No, ven como estés cómodo.",
+      "orden": 180
+    },
+    {
+      "clave": "canales",
+      "pregunta": "¿Cómo se reserva?",
+      "respuesta": "Con Cira, por la llamada o el chat de esta web. No hay teléfono público: Casa Olmo es un restaurante de demostración.",
+      "orden": 190
+    }
+  ]
+}
