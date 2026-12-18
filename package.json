@@ -1,22 +1,24 @@
 {
-  "name": "restaurant-ai-agent",
+  "name": "cira",
   "version": "0.1.0",
   "private": true,
-  "description": "Agente de voz (Vapi) + WhatsApp (Twilio) para restaurante, backend compartido en Express.",
+  "description": "Cira: recepcionista de voz con IA para restaurantes (demo de portafolio). Backend Express + Supabase y panel React.",
   "main": "src/server.js",
   "type": "commonjs",
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
-    "build": "npm --prefix app install --include=dev --no-audit --no-fund && npm --prefix app run build"
+    "build": "npm --prefix app install --include=dev --no-audit --no-fund && npm --prefix app run build",
+    "test": "node scripts/test-fecha-hablada.js",
+    "test:db": "node scripts/test-solapes.js && node scripts/test-silla-extra.js && node scripts/test-dialecto-marta.js",
+    "test:api": "node scripts/test-fusion-mesas.js && node scripts/test-patch-reserva.js && node scripts/test-turnos-api.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.32.1",
     "bcryptjs": "^3.0.3",
     "dotenv": "^16.4.5",
     "express": "^4.21.1",
-    "jsonwebtoken": "^9.0.3",
-    "twilio": "^5.3.4"
+    "jsonwebtoken": "^9.0.3"
   },
   "engines": {
     "node": ">=20"

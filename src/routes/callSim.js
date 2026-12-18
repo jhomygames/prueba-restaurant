@@ -1,14 +1,16 @@
 /**
- * Simulador de llamada del panel, migrado a Claude. A diferencia del mock
- * anterior, aquí la RECEPCIONISTA es el agente real: mismo prompt de voz
- * (src/config/voicePrompt.js), las mismas 6 herramientas (src/config/tools.js)
- * y el mismo dispatcher que Vapi y WhatsApp (src/services/toolDispatcher.js).
- * Por tanto, cuando el agente llama a create_reservation, la reserva se crea
- * DE VERDAD en Airtable y aparece sola en el plano — exactamente como una
- * llamada real de Vapi, pero sobre texto.
+ * Simulador de llamada del panel. La RECEPCIONISTA es el agente real: el mismo
+ * guion (src/config/voicePrompt.js), el mismo esquema de herramientas
+ * (src/config/tools.js) y el MISMO código que atiende la voz
+ * (src/services/agente.js, sobre Supabase). Cuando Cira llama a
+ * create_reservation, la reserva se crea de verdad en la base y aparece sola
+ * en el plano, exactamente como en una llamada de Vapi, pero sobre texto.
+ *
+ * Antes usaba toolDispatcher.js, que escribía en Airtable: las reservas del
+ * simulador no aparecían nunca en el panel, que lee de Supabase.
  *
  * Dos endpoints:
- *   POST /api/call/agent    -> un turno de María (puede encadenar tool-calls)
+ *   POST /api/call/agent    -> un turno de Cira (puede encadenar tool-calls)
  *   POST /api/call/customer -> un turno del cliente simulado (rol-play Claude)
  *
  * Ambos exigen login: el restaurante (y por tanto su base de datos y su carta)
@@ -18,7 +20,7 @@
 const express = require("express");
 const Anthropic = require("@anthropic-ai/sdk");
 const { tools } = require("../config/tools");
-const { dispatchTool } = require("../services/toolDispatcher");
+const agente = require("../services/agente");
 const { buildVoiceSystemPrompt } = require("../config/voicePrompt");
 const { requireAuth } = require("./auth");
 
@@ -26,8 +28,10 @@ const router = express.Router();
 
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
-const AGENT_MODEL = "claude-sonnet-5";
-const CUSTOMER_MODEL = "claude-haiku-4-5-20251001";
+// Claude Haiku 5.5, el modelo elegido en el plan para Cira. Configurable para
+// poder probar otro sin tocar código.
+const AGENT_MODEL = process.env.CIRA_MODEL || "claude-haiku-5-5";
+const CUSTOMER_MODEL = process.env.CIRA_CUSTOMER_MODEL || "claude-haiku-5-5";
 const MAX_TOOL_ITERATIONS = 6;
 
 // El simulador corre dentro del panel: tenant del JWT.
@@ -61,7 +65,7 @@ function toAgentMessages(history) {
 
 /**
  * Ejecuta UN turno completo del agente real: llama a Claude, resuelve todas
- * las herramientas que pida (contra Airtable de verdad) y devuelve el texto
+ * las herramientas que pida (contra la base, con agente.js) y devuelve el texto
  * final más la actividad de herramientas y, si hubo, la reserva creada.
  */
 router.post("/api/call/agent", async (req, res) => {
@@ -77,8 +81,11 @@ router.post("/api/call/agent", async (req, res) => {
     for (let i = 0; i < MAX_TOOL_ITERATIONS; i++) {
       const response = await anthropic.messages.create({
         model: AGENT_MODEL,
-        max_tokens: 1024,
-        system: buildVoiceSystemPrompt(phone, req.restaurant.nombre),
+        // Holgado: Haiku 5.5 piensa por defecto y ese razonamiento cuenta aquí.
+        max_tokens: 4096,
+        system: buildVoiceSystemPrompt(phone, req.restaurant.nombre, {
+          zona: req.restaurant.zonaHoraria,
+        }),
         tools: anthropicTools(),
         messages,
       });
@@ -103,11 +110,17 @@ router.post("/api/call/agent", async (req, res) => {
           if (block.name === "create_reservation" || block.name === "cancel_reservation") {
             args.customer_phone = args.customer_phone || phone;
           }
-          const result = await dispatchTool(block.name, args, {
-            customer_phone: phone,
-            restaurant: req.restaurant,
-            channel: "voz",
-          });
+          let result;
+          try {
+            result = await agente.ejecutar(block.name, args, {
+              customer_phone: phone,
+              restaurante: req.restaurant,
+              channel: "simulador",
+            });
+          } catch (err) {
+            console.error(`[callSim] ${block.name} falló:`, err.message);
+            result = { error: "tool_execution_failed" };
+          }
           toolActivity.push({ name: block.name, args });
           if (block.name === "create_reservation" && result && result.created) {
             reservation = {
@@ -151,10 +164,10 @@ router.post("/api/call/customer", async (req, res) => {
   try {
     const { history = [], persona = {} } = req.body;
 
-    const system = `Estás interpretando a un CLIENTE que llama por teléfono a ${req.restaurant.nombre} para hacer una reserva. Hablas por teléfono con la recepcionista (María).
+    const system = `Estás interpretando a un CLIENTE que llama por teléfono a ${req.restaurant.nombre} para hacer una reserva. Hablas por teléfono con la recepcionista (Cira).
 
 TU PERSONAJE (mantente coherente con estos datos durante toda la llamada):
-- Nombre: ${persona.name || "María López"}
+- Nombre: ${persona.name || "Laura Gómez"}
 - Personas: ${persona.pax || 2}
 - Día deseado: ${persona.dayPhrase || "hoy"}
 - Hora deseada: ${persona.time || "21:00"}

@@ -1,7 +1,7 @@
 /**
  * Capa de datos del panel: todo va contra la API del backend Express
  * (src/routes/staffApi.js), que a su vez lee/escribe en Supabase.
- * Airtable es la única base de datos: aquí no hay estado persistente local.
+ * Supabase es la única base de datos: aquí no hay estado persistente local.
  */
 
 import { Table, Reservation, Decoration } from './types';
@@ -195,45 +195,19 @@ export const updateDish = (id: string, patch: Partial<Dish>) =>
 export const deleteDish = (id: string) =>
   req<{ deleted: boolean }>(`/api/menu/${id}`, { method: 'DELETE' });
 
-// ---------- Configuración del restaurante (integraciones) ----------
-
-export interface IntegrationProvider {
-  id: string;
-  label: string;
-  authMode: string;
-}
-
-export interface IntegrationSettings {
-  proveedores: IntegrationProvider[];
-  proveedor: string;
-  activa: boolean;
-  restauranteExternoId: string;
-  apiKeyMasked: string;
-  authMode: string;
-  accessToken: string;
-  webhookUrl: string;
-  ultimaSync: string;
-}
+// ---------- Configuración del restaurante ----------
 
 export interface RestaurantSettings {
   slug: string;
   nombre: string;
   googleReviewUrl: string;
   staffWhatsApp: string;
-  integracion: IntegrationSettings;
   voz: {
     configured: boolean;
     assistantId: string;
     telefono: string;
     apiKeyPropia: boolean;
     apiKeyMasked: string;
-  };
-  whatsapp: {
-    configured: boolean;
-    accountSid: string;
-    from: string;
-    authTokenMasked: string;
-    webhookUrl: string;
   };
 }
 
@@ -307,38 +281,6 @@ export const syncVapiPrompt = () =>
 export const testVapi = () =>
   req<{ ok: boolean; nombre?: string; modelo?: string; voz?: string; error?: string }>(
     '/api/settings/vapi/test',
-    { method: 'POST' }
-  );
-
-export const saveWhatsApp = (data: { accountSid?: string; authToken?: string; from?: string }) =>
-  req<RestaurantSettings>('/api/settings/whatsapp', { method: 'PUT', body: JSON.stringify(data) });
-
-export const testWhatsApp = (to: string) =>
-  req<{ ok: boolean; sid?: string; estado?: string; error?: string }>('/api/settings/whatsapp/test', {
-    method: 'POST',
-    body: JSON.stringify({ to }),
-  });
-
-// ---------- Plataformas de reservas externas ----------
-
-export const saveIntegration = (data: {
-  provider: string | null;
-  apiKey?: string;
-  restauranteExternoId?: string;
-}) =>
-  req<IntegrationSettings>('/api/settings/integration', {
-    method: 'PUT',
-    body: JSON.stringify(data),
-  });
-
-export const rotateIntegrationToken = () =>
-  req<IntegrationSettings & { aviso?: string }>('/api/settings/integration/rotate-token', {
-    method: 'POST',
-  });
-
-export const testIntegration = () =>
-  req<{ ok: boolean; proveedor: string; recibePor: string; problemas: string[]; nota?: string }>(
-    '/api/settings/integration/test',
     { method: 'POST' }
   );
 

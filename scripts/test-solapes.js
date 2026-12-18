@@ -19,8 +19,8 @@ require("dotenv").config();
 const db = require("../src/services/supabaseClient");
 const escribir = require("../src/services/repo/escribir");
 
-const ctx = { restaurante: "el-sazon-venezolano" };
-const FECHA = "2099-06-15"; // martes, dentro del horario de todos los turnos
+const ctx = { restaurante: process.env.TEST_SLUG || "pruebas" };
+const FECHA = "2099-06-15"; // lunes; el restaurante `pruebas` abre todos los días
 const creadas = [];
 
 let fallos = 0;
