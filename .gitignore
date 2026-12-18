@@ -12,3 +12,4 @@ respaldos-vapi/
 # Copias de datos de produccion
 respaldos/
 scripts/test-inyeccion/resultados/
+app/capturas/

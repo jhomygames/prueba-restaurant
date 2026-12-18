@@ -198,6 +198,46 @@ proyecto Supabase de demo y cargar el esquema y la semilla (necesita al dueño),
 `dialectoMarta.js` tras el apagado de Marta, y que la fase 6 sustituya el guion
 provisional.
 
+
+---
+
+## Sesión 2026-12-18 · Identidad Cira y rediseño del plano (fase 4 del plan)
+
+Rama `claude/project-thread-0csbob`. Solo lo visual del panel (`app/`); backend sin tocar.
+
+- **Tokens nuevos** en `app/src/index.css`: crema por defecto, azul noche en oscuro. Primario =
+  terracota oscurecida `#9B5039` (5,3:1; la pura da 4,46), reservada = dorado oscurecido
+  `#8A5F24` (ya no coincide con el primario), ocupada = terracota, éxito `#237A57`, error
+  `#A63A2E`, con variantes claras en oscuro (todas ≥4,5:1 medidas con la fórmula WCAG).
+- **Tipografía**: Saira Extra Condensed 500 en titulares y cifras grandes, Saira en el cuerpo,
+  Saira Semi Condensed con números tabulares donde antes había JetBrains Mono.
+- **Marca**: «DineControl AI» → Cira en login, cabecera, plano, título y metadata. Símbolo
+  y favicon PROVISIONALES dibujados según la descripción (`CiraMarca.tsx`, `public/`): se
+  sustituyen por el SVG oficial cuando llegue.
+- **Plano rediseñado**: el estado va en el tablero y se distingue sin color (libre claro,
+  reservada tintada con contorno grueso, ocupada maciza, fuera de servicio rayada y
+  discontinua); sillas con respaldo curvo y siempre neutras; muros rayados como en un plano;
+  macetas vistas desde arriba; sofá con cojines; barra con canto dorado; avisos debajo de la
+  mesa; selección con anillo en vez de cambio de color; leyenda con la misma muestra.
+- **Errores con icono y texto** (componente `Aviso`), incluida la pérdida de conexión, que
+  antes era solo un punto rojo.
+- **Arreglos de paso**: una mesa fuera de servicio volvía a «libre» por un efecto de `App.tsx`;
+  una mesa con el grupo sentado se pintaba como reservada.
+- **Arnés de capturas** `app/scripts/capturas.mjs`: Vite + API simulada con un restaurante
+  ficticio, fotos de todas las vistas en claro, oscuro y móvil, sin backend.
+
+### Verificado
+
+`tsc --noEmit` y `vite build` del panel; capturas de todas las vistas en los dos temas y en
+móvil (algunas en `docs/capturas/fase4/`).
+
+### Pendiente
+
+SVG oficial del símbolo; revisión del dueño; el tema se guarda ahora en `cira:theme`
+(quien tenía el oscuro elegido vuelve a ver el claro una vez).
+
+---
+
 ## Sesión 2026-12-17 · Higiene de seguridad (fase 1 del plan Cira)
 
 Primera fase del plan acordado para convertir Cira en demo de portafolio. Detalle y

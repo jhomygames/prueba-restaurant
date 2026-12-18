@@ -40,7 +40,7 @@ const Tarjeta: React.FC<{
           {icono}
         </div>
         <div>
-          <h3 className="font-sans font-bold text-sm text-brand-text">{titulo}</h3>
+          <h3 className="font-display leading-none text-xl text-brand-text">{titulo}</h3>
           <p className="text-[10px] text-brand-muted">{subtitulo}</p>
         </div>
       </div>
@@ -54,7 +54,7 @@ const Badge: React.FC<{ activo: boolean; textoActivo: string }> = ({ activo, tex
   <span
     className={`text-[10px] font-mono font-bold px-2 py-1 rounded-full border whitespace-nowrap ${
       activo
-        ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
+        ? 'bg-brand-success/10 text-brand-success border-brand-success/30'
         : 'bg-brand-surface-high text-brand-muted border-brand-outline'
     }`}
   >
@@ -88,8 +88,8 @@ const Aviso: React.FC<{ estado: Estado }> = ({ estado }) =>
     <div
       className={`flex items-start gap-2 rounded-lg p-2.5 text-[11px] border ${
         estado.tipo === 'ok'
-          ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-300'
-          : 'bg-red-500/10 border-red-500/25 text-red-300'
+          ? 'bg-brand-success/10 border-brand-success/25 text-brand-success'
+          : 'bg-brand-danger/10 border-brand-danger/25 text-brand-danger'
       }`}
     >
       {estado.tipo === 'ok' ? (
@@ -446,16 +446,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onNotify, onRestaura
           <div className="flex gap-0.5 p-0.5 bg-brand-surface border border-brand-outline rounded-lg">
             <button
               type="button"
-              onClick={() => onThemeChange('dark')}
-              title="Modo oscuro"
-              className={`px-2.5 py-1.5 rounded-md text-[10px] font-mono font-bold transition-colors cursor-pointer flex items-center gap-1.5 ${
-                theme === 'dark' ? 'bg-brand-primary/20 text-brand-primary' : 'text-brand-muted hover:text-brand-text'
-              }`}
-            >
-              <Moon className="w-3.5 h-3.5" /> OSCURO
-            </button>
-            <button
-              type="button"
               onClick={() => onThemeChange('light')}
               title="Modo claro"
               className={`px-2.5 py-1.5 rounded-md text-[10px] font-mono font-bold transition-colors cursor-pointer flex items-center gap-1.5 ${
@@ -463,6 +453,16 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onNotify, onRestaura
               }`}
             >
               <Sun className="w-3.5 h-3.5" /> CLARO
+            </button>
+            <button
+              type="button"
+              onClick={() => onThemeChange('dark')}
+              title="Modo oscuro"
+              className={`px-2.5 py-1.5 rounded-md text-[10px] font-mono font-bold transition-colors cursor-pointer flex items-center gap-1.5 ${
+                theme === 'dark' ? 'bg-brand-primary/20 text-brand-primary' : 'text-brand-muted hover:text-brand-text'
+              }`}
+            >
+              <Moon className="w-3.5 h-3.5" /> OSCURO
             </button>
           </div>
         </div>

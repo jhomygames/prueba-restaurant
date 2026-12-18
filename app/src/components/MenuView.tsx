@@ -192,7 +192,7 @@ export const MenuView: React.FC<MenuViewProps> = ({
             <BookOpen className="w-4 h-4 text-brand-primary" />
           </div>
           <div>
-            <h2 className="font-sans font-bold text-sm text-brand-text">Carta Digital del Restaurante</h2>
+            <h2 className="font-display leading-none text-xl text-brand-text">Carta Digital del Restaurante</h2>
             <p className="text-[10px] text-brand-muted">Visualiza el menú interactivo o la carta oficial en PDF.</p>
           </div>
         </div>
@@ -242,7 +242,7 @@ export const MenuView: React.FC<MenuViewProps> = ({
               <FileText className="w-3.5 h-3.5" />
               Carta PDF
               {pdfFile && (
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 absolute top-1 right-1" />
+                <span className="w-1.5 h-1.5 rounded-full bg-brand-success absolute top-1 right-1" />
               )}
             </button>
           </div>
@@ -250,7 +250,7 @@ export const MenuView: React.FC<MenuViewProps> = ({
           {pdfFile && (
             <button
               onClick={onPdfRemove}
-              className="p-1.5 rounded-lg border border-red-500/20 hover:border-red-500/40 bg-red-500/5 hover:bg-red-500/10 text-red-400 hover:text-red-300 transition-all cursor-pointer"
+              className="p-1.5 rounded-lg border border-brand-danger/20 hover:border-brand-danger/40 bg-brand-danger/5 hover:bg-brand-danger/10 text-brand-danger hover:text-brand-danger transition-all cursor-pointer"
               title="Eliminar PDF de la carta"
             >
               <Trash2 className="w-4 h-4" />
@@ -425,8 +425,8 @@ export const MenuView: React.FC<MenuViewProps> = ({
                               key={alg}
                               className={`text-[8px] font-mono font-bold px-1.5 py-0.5 rounded-md ${
                                 alg === 'Vegetariano' || alg === 'Vegano'
-                                  ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
-                                  : 'bg-amber-500/10 text-amber-400 border border-amber-500/20'
+                                  ? 'bg-brand-success/10 text-brand-success border border-brand-success/20'
+                                  : 'bg-brand-tertiary/10 text-brand-tertiary border border-brand-tertiary/20'
                               }`}
                             >
                               {alg}
@@ -450,7 +450,7 @@ export const MenuView: React.FC<MenuViewProps> = ({
                                 onDeleteDish(item.id);
                               }
                             }}
-                            className="flex items-center justify-center gap-1.5 hover:bg-red-500/10 border border-red-500/20 text-red-400 text-[11px] font-sans py-1.5 px-3 rounded-lg cursor-pointer transition-all"
+                            className="flex items-center justify-center gap-1.5 hover:bg-brand-danger/10 border border-brand-danger/20 text-brand-danger text-[11px] font-sans py-1.5 px-3 rounded-lg cursor-pointer transition-all"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -489,7 +489,7 @@ export const MenuView: React.FC<MenuViewProps> = ({
                 </div>
 
                 {/* PDF Frame */}
-                <div className="flex-1 bg-zinc-900 border border-brand-outline rounded-3xl overflow-hidden relative shadow-inner min-h-[400px]">
+                <div className="flex-1 bg-brand-surface-lowest border border-brand-outline rounded-3xl overflow-hidden relative shadow-inner min-h-[400px]">
                   {/* Since simple preview container standard frames can be tricky in sandboxed environments, 
                       we display a nice interactive embedded iframe with fallback link and premium mockup info */}
                   <iframe 
@@ -524,7 +524,7 @@ export const MenuView: React.FC<MenuViewProps> = ({
                   <Upload className="w-8 h-8 text-brand-primary" />
                 </div>
                 
-                <h3 className="font-sans font-bold text-base text-brand-text mb-1">Cargar Carta Oficial (.pdf)</h3>
+                <h3 className="font-display leading-none text-2xl text-brand-text mb-1">Cargar Carta Oficial (.pdf)</h3>
                 <p className="text-xs text-brand-muted max-w-md mb-6 leading-relaxed">
                   Arrastra y suelta tu archivo PDF aquí o selecciónalo de tu dispositivo. Una vez cargado, podrás visualizarlo de forma interactiva y habilitar su descarga para tus clientes.
                 </p>
@@ -549,10 +549,10 @@ export const MenuView: React.FC<MenuViewProps> = ({
 
       {/* Formulario de plato (crear / editar) */}
       {draft && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-cira-noche/60 backdrop-blur-sm">
           <div className="w-full max-w-lg bg-brand-surface border border-brand-outline rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
             <div className="p-4 bg-brand-surface-low border-b border-brand-outline flex items-center justify-between shrink-0">
-              <h3 className="font-sans font-bold text-sm text-brand-text flex items-center gap-2">
+              <h3 className="font-display leading-none text-xl text-brand-text flex items-center gap-2">
                 <BookOpen className="w-4 h-4 text-brand-primary" />
                 {draft.id ? 'Editar plato' : 'Nuevo plato'}
               </h3>

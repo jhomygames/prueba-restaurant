@@ -10,9 +10,10 @@ import type { TableShape } from '../types';
  * mueble, no en un número.
  *
  * Convenio de dibujo, el de los planos de arquitecto: relleno plano, contorno
- * fino y sillas separadas del canto de la mesa. El color no se fija aquí — todo
- * usa `currentColor`, para que lo ponga el estado de la mesa (libre, reservada,
- * ocupada, fuera de servicio) desde el componente padre.
+ * fino y sillas separadas del canto de la mesa. El color no se fija aquí: el
+ * tablero lee las variables `--mesa-*` (las pone el estado de la mesa desde
+ * FloorPlan) y los asientos las `--silla-*` (neutras, del tema). Sin esas
+ * variables, todo cae a `currentColor`, que es lo que usa el catálogo.
  *
  * Las sillas se dibujan a partir de la capacidad: una mesa de cuatro enseña
  * cuatro sillas. Si alguien cambia el aforo, el dibujo se cambia solo.
@@ -30,22 +31,43 @@ export interface TableModelInfo {
   render: (plazas: number) => React.ReactNode;
 }
 
-// Sillas y mesa comparten trazo para que el conjunto se lea como un mueble.
+// Sillas y mesa comparten grosor de trazo para que el conjunto se lea como un mueble.
 const TRAZO = 1.6;
 
-/** Relleno del tablero. Suficiente para leerse sobre el fondo oscuro. */
+/**
+ * Tablero de la mesa. Lleva el ESTADO: el color lo ponen las variables
+ * `--mesa-*` que fija el contenedor según esté libre, reservada, ocupada o
+ * fuera de servicio (ver `.mesa-*` en FloorPlan). Va en `style` y no en
+ * atributos porque un atributo SVG no entiende `var()`.
+ */
 const tablero = {
-  fill: 'currentColor',
-  fillOpacity: 0.22,
-  stroke: 'currentColor',
-  strokeWidth: TRAZO,
+  style: {
+    fill: 'var(--mesa-fill, currentColor)',
+    fillOpacity: 'var(--mesa-fill-op, 0.22)',
+    stroke: 'var(--mesa-stroke, currentColor)',
+    strokeWidth: 'var(--mesa-trazo, 1.6px)',
+  } as React.CSSProperties,
 };
 
+/**
+ * Asiento (silla, banco, taburete). Siempre neutro, sea cual sea el estado:
+ * así el estado se lee en el tablero y las sillas no compiten con él.
+ */
 const asiento = {
-  fill: 'currentColor',
-  fillOpacity: 0.13,
-  stroke: 'currentColor',
-  strokeWidth: TRAZO,
+  style: {
+    fill: 'var(--silla-fill, currentColor)',
+    fillOpacity: 'var(--silla-fill-op, 0.13)',
+    stroke: 'var(--silla-stroke, currentColor)',
+    strokeWidth: TRAZO,
+  } as React.CSSProperties,
+};
+
+/** Respaldo: la línea gruesa del lado de fuera del asiento. */
+const respaldo = {
+  style: { stroke: 'var(--silla-stroke, currentColor)' } as React.CSSProperties,
+  strokeWidth: 3,
+  strokeLinecap: 'round' as const,
+  fill: 'none',
 };
 
 /**
@@ -61,21 +83,20 @@ const Silla: React.FC<{ x: number; y: number; giro?: number; ancho?: number }> =
   const a = ancho / 2;
   return (
     <g transform={`translate(${x} ${y}) rotate(${giro})`}>
-      <rect x={-a} y={-5} width={ancho} height={10} rx={2.5} {...asiento} />
-      <path
-        d={`M ${-a} -5 L ${a} -5`}
-        stroke="currentColor"
-        strokeWidth={2.6}
-        strokeLinecap="round"
-        opacity={0.75}
-      />
+      <rect x={-a} y={-4.5} width={ancho} height={9.5} rx={3} {...asiento} />
+      {/* Respaldo curvo, un poco más ancho que el asiento: es lo que hace
+          que se lea como silla vista desde arriba y no como una caja. */}
+      <path d={`M ${-a - 0.5} -4 Q 0 -8.5 ${a + 0.5} -4`} {...respaldo} />
     </g>
   );
 };
 
 /** Taburete: sin respaldo, que es lo que lo distingue de una silla. */
 const Taburete: React.FC<{ x: number; y: number; r?: number }> = ({ x, y, r = 5 }) => (
-  <circle cx={x} cy={y} r={r} {...asiento} />
+  <g>
+    <circle cx={x} cy={y} r={r} {...asiento} />
+    <circle cx={x} cy={y} r={r * 0.35} style={{ fill: 'var(--silla-stroke, currentColor)' }} fillOpacity={0.5} />
+  </g>
 );
 
 /** Reparte n sillas alrededor de un círculo, empezando arriba. */
@@ -270,7 +291,7 @@ export const TABLE_MODELS: TableModelInfo[] = [
         {sillasEnRectangulo(Math.min(plazas, 16), 20, 34, 160, 32, 11)}
         <rect x={20} y={34} width={160} height={32} rx={3} {...tablero} />
         {/* La junta del centro: dos tableros unidos, como se montan de verdad. */}
-        <path d="M 100 34 L 100 66" stroke="currentColor" strokeWidth={1} opacity={0.4} />
+        <path d="M 100 34 L 100 66" style={{ stroke: 'var(--mesa-stroke, currentColor)' }} strokeWidth={1} opacity={0.45} />
       </>
     ),
   },
@@ -285,9 +306,9 @@ export const TABLE_MODELS: TableModelInfo[] = [
       <>
         {/* Los bancos no se cuentan por sillas: se sienta quien quepa. */}
         <rect x={18} y={10} width={94} height={20} rx={7} {...asiento} />
-        <path d="M 18 10 L 112 10" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" opacity={0.75} />
+        <path d="M 18 10 L 112 10" {...respaldo} />
         <rect x={18} y={80} width={94} height={20} rx={7} {...asiento} />
-        <path d="M 18 100 L 112 100" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" opacity={0.75} />
+        <path d="M 18 100 L 112 100" {...respaldo} />
         <rect x={26} y={38} width={78} height={34} rx={4} {...tablero} />
       </>
     ),
@@ -304,14 +325,7 @@ export const TABLE_MODELS: TableModelInfo[] = [
         {/* Banco corrido pegado a las paredes: aquí no se cuentan sillas, se
             sienta quien quepa, igual que en el reservado. */}
         <path d={caminoL(10, 10, 130, 22)} {...asiento} />
-        <path
-          d="M 10 10 H 140 M 10 10 V 140"
-          stroke="currentColor"
-          strokeWidth={2.6}
-          strokeLinecap="round"
-          opacity={0.75}
-          fill="none"
-        />
+        <path d="M 10 10 H 140 M 10 10 V 140" {...respaldo} />
         <path d={caminoL(38, 38, 100, 26)} {...tablero} />
       </>
     ),
@@ -350,14 +364,7 @@ export const TABLE_MODELS: TableModelInfo[] = [
             contra la pared está el banco y ahí no cabe nada más. */}
         {sillasEnL(Math.min(Math.max(plazas, 1), 10), 38, 38, 100, 26, 12, 'dentro')}
         <path d={caminoL(10, 10, 130, 22)} {...asiento} />
-        <path
-          d="M 10 10 H 140 M 10 10 V 140"
-          stroke="currentColor"
-          strokeWidth={2.6}
-          strokeLinecap="round"
-          opacity={0.75}
-          fill="none"
-        />
+        <path d="M 10 10 H 140 M 10 10 V 140" {...respaldo} />
         <path d={caminoL(38, 38, 100, 26)} {...tablero} />
       </>
     ),
@@ -379,7 +386,7 @@ export const TABLE_MODELS: TableModelInfo[] = [
           })}
           <circle cx={50} cy={50} r={22} {...tablero} />
           {/* El pie central, que es lo que la distingue de una mesa normal. */}
-          <circle cx={50} cy={50} r={7} fill="currentColor" fillOpacity={0.3} />
+          <circle cx={50} cy={50} r={7} style={{ fill: 'var(--mesa-stroke, currentColor)' }} fillOpacity={0.3} />
         </>
       );
     },
@@ -400,8 +407,9 @@ export const TABLE_MODELS: TableModelInfo[] = [
      */
     render: () => (
       <>
-        <circle cx={50} cy={50} r={30} {...asiento} />
-        <circle cx={50} cy={50} r={11} fill="currentColor" fillOpacity={0.3} />
+        {/* El asiento suelto ES la unidad reservable: lleva el estado. */}
+        <circle cx={50} cy={50} r={30} {...tablero} />
+        <circle cx={50} cy={50} r={11} style={{ fill: 'var(--mesa-stroke, currentColor)' }} fillOpacity={0.35} />
       </>
     ),
   },
@@ -416,21 +424,24 @@ export const TABLE_MODELS: TableModelInfo[] = [
  * así que el tamaño que le dé el usuario en el plano significa algo.
  */
 export const SiluetaSofa: React.FC = () => (
-  <svg viewBox="0 0 100 45" preserveAspectRatio="none" className="w-full h-full">
-    {/* Respaldo arriba y reposabrazos a los lados: es lo que hace que se lea
-        como un sofá y no como un rectángulo cualquiera. */}
-    <rect x={1} y={1} width={98} height={43} rx={6} {...asiento} />
-    <rect x={1} y={1} width={98} height={11} rx={5} {...tablero} />
-    <rect x={1} y={1} width={11} height={43} rx={5} {...tablero} />
-    <rect x={88} y={1} width={11} height={43} rx={5} {...tablero} />
+  <svg viewBox="0 0 100 45" preserveAspectRatio="none" className="w-full h-full" style={{ color: 'var(--sofa)' }}>
+    {/* Respaldo arriba, reposabrazos a los lados y tres cojines: es lo que
+        hace que se lea como un sofá y no como un rectángulo cualquiera. */}
+    <rect x={1} y={1} width={98} height={43} rx={7} fill="currentColor" fillOpacity={0.12} stroke="currentColor" strokeWidth={1.4} vectorEffect="non-scaling-stroke" />
+    <rect x={1} y={1} width={98} height={12} rx={6} fill="currentColor" fillOpacity={0.32} stroke="currentColor" strokeWidth={1.2} vectorEffect="non-scaling-stroke" />
+    <rect x={1} y={1} width={12} height={43} rx={6} fill="currentColor" fillOpacity={0.32} stroke="currentColor" strokeWidth={1.2} vectorEffect="non-scaling-stroke" />
+    <rect x={87} y={1} width={12} height={43} rx={6} fill="currentColor" fillOpacity={0.32} stroke="currentColor" strokeWidth={1.2} vectorEffect="non-scaling-stroke" />
+    <path d="M 37.7 15 V 42 M 62.3 15 V 42" stroke="currentColor" strokeOpacity={0.45} strokeWidth={1} vectorEffect="non-scaling-stroke" />
   </svg>
 );
 
 export const SiluetaBarra: React.FC = () => (
   <svg viewBox="0 0 100 20" preserveAspectRatio="none" className="w-full h-full">
-    <rect x={0.8} y={0.8} width={98.4} height={18.4} rx={2} {...tablero} />
-    {/* El canto por el que se atiende, marcado más grueso. */}
-    <path d="M 0.8 19.2 H 99.2" stroke="currentColor" strokeWidth={2.4} opacity={0.6} />
+    {/* Encimera maciza, con el canto de servicio en dorado y una línea
+        interior que marca el fregadero/zona de trabajo. */}
+    <rect x={0.8} y={0.8} width={98.4} height={18.4} rx={2} style={{ fill: 'var(--barra)', stroke: 'var(--barra)' }} fillOpacity={0.88} strokeWidth={1} vectorEffect="non-scaling-stroke" />
+    <path d="M 3 6 H 97" style={{ stroke: 'var(--color-brand-surface)' }} strokeOpacity={0.22} strokeWidth={1} vectorEffect="non-scaling-stroke" />
+    <path d="M 0.8 18.6 H 99.2" style={{ stroke: 'var(--barra-canto)' }} strokeWidth={2.5} vectorEffect="non-scaling-stroke" />
   </svg>
 );
 

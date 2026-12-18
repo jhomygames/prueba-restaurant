@@ -51,7 +51,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
               <span className="absolute top-0 right-0 w-2.5 h-2.5 bg-brand-secondary rounded-full border border-brand-surface" />
             )}
           </div>
-          <h3 className="font-sans font-bold text-sm tracking-wide text-brand-text">
+          <h3 className="font-display leading-none text-xl text-brand-text">
             NOTIFICACIONES PUSH
           </h3>
         </div>

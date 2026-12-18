@@ -9,7 +9,7 @@ export function CustomersView({ customers }: CustomersViewProps) {
   return (
     <div className="bg-brand-surface border border-brand-outline rounded-2xl p-5 h-full flex flex-col">
       <div className="flex items-center justify-between border-b border-brand-outline pb-3 mb-4">
-        <h2 className="font-sans font-bold text-sm text-brand-text uppercase tracking-wider flex items-center gap-2">
+        <h2 className="font-display leading-none text-xl text-brand-text uppercase tracking-[0.1em] flex items-center gap-2">
           <Users className="w-4 h-4 text-brand-primary" />
           Clientes Registrados
         </h2>

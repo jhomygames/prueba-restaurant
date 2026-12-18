@@ -203,7 +203,7 @@ export const CallSimulator: React.FC<CallSimulatorProps> = ({
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-cira-noche/60 backdrop-blur-sm">
           <motion.div
             initial={{ opacity: 0, scale: 0.9, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -220,7 +220,7 @@ export const CallSimulator: React.FC<CallSimulatorProps> = ({
                   </div>
                 </div>
 
-                <h3 className="font-sans font-bold text-2xl text-brand-text mb-1">LLAMADA ENTRANTE</h3>
+                <h3 className="font-display leading-none text-4xl text-brand-text mb-1">LLAMADA ENTRANTE</h3>
                 <p className="text-sm font-mono text-brand-secondary tracking-widest mb-4">CLIENTE SIMULADO</p>
                 <div className="bg-brand-surface-low border border-brand-outline rounded-lg p-3 max-w-sm mb-8">
                   <p className="text-xs text-brand-muted">
@@ -344,7 +344,7 @@ export const CallSimulator: React.FC<CallSimulatorProps> = ({
                   {reservationResult ? <Check className="w-8 h-8 text-brand-primary" /> : <Phone className="w-8 h-8 text-brand-muted" />}
                 </div>
 
-                <h3 className="font-sans font-bold text-xl text-brand-text mb-1">LLAMADA FINALIZADA</h3>
+                <h3 className="font-display leading-none text-3xl text-brand-text mb-1">LLAMADA FINALIZADA</h3>
                 <p className="text-xs text-brand-primary font-mono tracking-widest mb-6">
                   {reservationResult ? 'RESERVA CREADA EN AIRTABLE' : 'SIN RESERVA'}
                 </p>

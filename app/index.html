@@ -3,26 +3,30 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>DineControl AI | Floor Plan & Reservas</title>
+    <title>Cira · Panel de reservas</title>
+    <meta name="description" content="Cira, la recepcionista de voz para restaurantes: plano de mesas, agenda y carta." />
+    <meta name="theme-color" content="#F9F2E8" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0D2B36" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/svg+xml" href="/cira-favicon.svg" />
+    <link rel="apple-touch-icon" href="/cira-apple-touch-icon.png" />
     <!--
-      Aplica el tema guardado ANTES del primer pintado. Sin esto, la página
-      arrancaría siempre en oscuro (el data-theme lo pone React ya montado) y
-      quien eligió claro vería un parpadeo oscuro→claro en cada carga.
+      Aplica el tema guardado ANTES del primer pintado. El claro (crema) es el
+      de por defecto; solo se pinta oscuro si la persona lo eligió. La clave es
+      nueva a propósito: la vieja guardaba «dark» para todo el mundo, porque
+      antes el oscuro era el de por defecto.
     -->
     <script>
       (function () {
-        var guardado = localStorage.getItem('dinecontrol_theme');
-        if (guardado === 'light') document.documentElement.setAttribute('data-theme', 'light');
+        var tema = localStorage.getItem('cira:theme') === 'dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', tema);
       })();
     </script>
-    <!-- Google Fonts & Material Icons -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Saira+Extra+Condensed:wght@500;600&family=Saira+Semi+Condensed:wght@500;600;700&family=Saira:wght@400;500;600;700&display=swap" rel="stylesheet" />
   </head>
-  <body class="bg-[#0F0F10] text-[#f4f4f5]">
+  <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-
