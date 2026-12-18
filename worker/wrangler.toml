@@ -29,7 +29,7 @@ TURNSTILE_HOSTNAMES = "localhost"
 DEMO_RESTAURANTE = "bomakafe"
 # URL pública de este Worker (la da `wrangler deploy`). La usa la reescritura
 # del prompt de Cira para apuntar sus herramientas aquí.
-WORKER_URL = ""
+WORKER_URL = "https://cira-demo.pmpstudio.workers.dev"
 # Asistente de Vapi «Cira» (lo crea la fase 6). Vacío = la voz responde 503.
 VAPI_ASSISTANT_ID = "455daeca-8188-408c-8875-c5481b044094"  # asistente Cira (no es secreto)
 # Presupuesto de voz. El crédito de Vapi es prepagado (8 $) y no se recarga:
