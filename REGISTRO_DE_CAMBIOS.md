@@ -43,7 +43,7 @@ móvil (algunas en `docs/capturas/fase4/`).
 
 ### Pendiente
 
-SVG oficial del símbolo; revisión del dueño; el tema se guarda ahora en `cira_theme`
+SVG oficial del símbolo; revisión del dueño; el tema se guarda ahora en `cira:theme`
 (quien tenía el oscuro elegido vuelve a ver el claro una vez).
 
 ---

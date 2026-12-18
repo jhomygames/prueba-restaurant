@@ -1647,12 +1647,12 @@ export default function App() {
    * arranquen de acuerdo.
    */
   const [theme, setTheme] = useState<'dark' | 'light'>(() =>
-    localStorage.getItem('cira_theme') === 'dark' ? 'dark' : 'light'
+    localStorage.getItem('cira:theme') === 'dark' ? 'dark' : 'light'
   );
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('cira_theme', theme);
+    localStorage.setItem('cira:theme', theme);
   }, [theme]);
 
   useEffect(() => {

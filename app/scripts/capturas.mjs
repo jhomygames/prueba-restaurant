@@ -145,7 +145,7 @@ async function prepararPagina(browser, { tema, logueado = true, ancho = 1440, al
   page.on('pageerror', (e) => console.error('  error en la página:', e.message));
   await page.addInitScript(
     ([t, log]) => {
-      localStorage.setItem('cira_theme', t);
+      localStorage.setItem('cira:theme', t);
       localStorage.setItem('dinecontrol_theme', t);
       if (log) localStorage.setItem('dinecontrol_token', 'token-demo');
       else localStorage.removeItem('dinecontrol_token');

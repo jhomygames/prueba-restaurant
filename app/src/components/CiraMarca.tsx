@@ -4,42 +4,29 @@ import { AlertTriangle, CheckCircle2, Info } from 'lucide-react';
 /**
  * Símbolo de Cira: dos arcos concéntricos y un punto dorado.
  *
- * PROVISIONAL. Está dibujado a partir de la descripción de la marca porque el
- * SVG oficial aún no está en el repo. Cuando llegue, se sustituyen estos tres
- * trazos (y `public/cira-simbolo.svg` / `public/cira-favicon.svg`) por los
- * oficiales; nadie más dibuja el símbolo, así que no hay que tocar nada fuera
- * de este archivo y de esos dos.
- *
- * Los arcos usan `currentColor` para que el símbolo funcione en claro y en
- * oscuro; el punto es siempre el dorado de marca.
+ * Geometría OFICIAL, copiada tal cual de `public/cira-simbolo.svg` (la fuente
+ * de verdad, recuperada de la web de la identidad). No redibujar ni cambiar
+ * proporciones. Lo único que se adapta es el color de los arcos: en el SVG
+ * oficial son azul noche #0D2B36; aquí usan `currentColor` para que en modo
+ * oscuro salgan en crema y no desaparezcan sobre el fondo azul noche. Con
+ * `text-cira-noche` se obtiene exactamente el original.
  */
 export const CiraSimbolo: React.FC<{ className?: string; titulo?: string }> = ({
   className = 'w-8 h-8',
   titulo,
 }) => (
   <svg
-    viewBox="0 0 64 64"
+    viewBox="0 0 165 165"
     className={className}
     role={titulo ? 'img' : undefined}
     aria-label={titulo}
     aria-hidden={titulo ? undefined : true}
   >
-    <path
-      d="M 50.39 16.57 A 24 24 0 1 0 50.39 47.43"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={6}
-      strokeLinecap="round"
-    />
-    <path
-      d="M 40.03 20.53 A 14 14 0 1 0 40.03 43.47"
-      fill="none"
-      stroke="currentColor"
-      strokeOpacity={0.72}
-      strokeWidth={5}
-      strokeLinecap="round"
-    />
-    <circle cx={32} cy={32} r={5} fill="var(--color-cira-dorado)" />
+    <g transform="translate(-27.5 -27.5)">
+      <path d="M136.8 130.9 A34 34 0 1 1 136.8 89.1" fill="none" stroke="currentColor" strokeWidth={17} strokeLinecap="round" />
+      <path d="M168.3 155.6 A74 74 0 1 1 168.3 64.4" fill="none" stroke="currentColor" strokeWidth={17} strokeLinecap="round" />
+      <circle cx={110} cy={110} r={11} fill="#C58A3A" />
+    </g>
   </svg>
 );
 

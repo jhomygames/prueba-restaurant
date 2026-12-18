@@ -245,12 +245,14 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
   // alineadas sin pelearse con el ratón.
   const PASO_REJILLA = 0.5;
   const [snapActivo, setSnapActivo] = useState<boolean>(() => {
-    const guardado = localStorage.getItem('plano_rejilla');
+    // Clave con prefijo `cira:` porque el panel comparte origen con la web del
+    // dueño; se lee la vieja una vez para no perder la preferencia.
+    const guardado = localStorage.getItem('cira:plano_rejilla') ?? localStorage.getItem('plano_rejilla');
     return guardado === null ? true : guardado === '1';
   });
   const alternarSnap = () => {
     setSnapActivo((v) => {
-      localStorage.setItem('plano_rejilla', v ? '0' : '1');
+      localStorage.setItem('cira:plano_rejilla', v ? '0' : '1');
       return !v;
     });
   };
