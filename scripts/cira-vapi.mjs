@@ -14,6 +14,13 @@
  *       Reenvía la configuración completa (prompt, voz, transcriptor, topes) a
  *       CIRA_ASSISTANT_ID. Útil para cambiar de perfil entre llamadas de prueba.
  *
+ *   node scripts/cira-vapi.mjs verificar
+ *       Relee CIRA_ASSISTANT_ID en Vapi (GET, no cambia nada) y comprueba los
+ *       topes de la demo: 300 s por llamada, 20 s de silencio, grabación
+ *       desactivada, Server URL y herramientas apuntando a CIRA_WORKER_URL con
+ *       secreto. Nunca imprime el secreto. Sale con código 2 si algo no cuadra.
+ *       «actualizar» la lanza sola al terminar.
+ *
  *   node scripts/cira-vapi.mjs latencia <callId> [--json]
  *   node scripts/cira-vapi.mjs latencia --archivo llamada.json
  *       Mide una llamada real turno a turno (GET /call/:id) y dice si cumple el
@@ -34,7 +41,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { construirAsistente } from "../agente-cira/asistente.js";
+import { construirAsistente, revisarAsistente } from "../agente-cira/asistente.js";
 import { analizarLatencia, tablaLatencia } from "../agente-cira/latencia.js";
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -162,6 +169,23 @@ async function actualizar() {
   });
   const r = await vapi("PATCH", `/assistant/${process.env.CIRA_ASSISTANT_ID}`, cuerpo);
   console.log(`✔ Asistente actualizado: ${r.id} · perfil ${perfil}`);
+  console.log("\nReleyendo el asistente en Vapi…");
+  await verificar();
+}
+
+async function verificar() {
+  exigir("VAPI_PRIVATE_KEY", "CIRA_ASSISTANT_ID", "CIRA_WORKER_URL");
+  const a = await vapi("GET", `/assistant/${process.env.CIRA_ASSISTANT_ID}`);
+  console.log(`Asistente: ${a.name} (${a.id}) · modelo ${a.model?.provider}/${a.model?.model} · voz ${a.voice?.provider}/${a.voice?.voiceId}`);
+  const { filas, ok } = revisarAsistente(a, process.env.CIRA_WORKER_URL);
+  for (const [nombre, valor, bien, esperado] of filas) {
+    console.log(`  ${bien ? "✔" : "✖"} ${nombre}: ${valor ?? "—"}${bien ? "" : `  (debe ser ${esperado})`}`);
+  }
+  if (ok) console.log("✔ Cira cumple los topes de la demo.");
+  else {
+    console.log("✖ Cira NO cumple los topes de la demo: no hagas llamadas hasta corregirlo.");
+    process.exitCode = 2;
+  }
 }
 
 async function latencia() {
@@ -181,9 +205,9 @@ async function latencia() {
   if (analisis.veredicto.startsWith("NO_CUMPLE")) process.exitCode = 2;
 }
 
-const ordenes = { plan, crear, actualizar, latencia };
+const ordenes = { plan, crear, actualizar, verificar, latencia };
 if (!ordenes[orden]) {
-  console.log("Órdenes: plan | crear --si | actualizar --si | latencia <callId>. Detalles al principio de este fichero.");
+  console.log("Órdenes: plan | crear --si | actualizar --si | verificar | latencia <callId>. Detalles al principio de este fichero.");
   process.exit(orden ? 1 : 0);
 }
 await ordenes[orden]();

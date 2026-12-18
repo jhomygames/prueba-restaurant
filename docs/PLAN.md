@@ -177,19 +177,22 @@ que Cira responde.
 | Cloudflare Workers Free y Turnstile | 0 $ |
 | Supabase Free (proyecto de demo) | 0 $ |
 | Railway y Twilio | 0 $ (baja tras la fase 2) |
-| Vapi: voz en vivo de la demo, crédito prepagado sin recarga | **≤ 9 $** (el primer mes lo cubren los 10 $ de crédito inicial) |
+| Vapi: voz en vivo de la demo, crédito prepagado sin recarga | **8 $ una sola vez** (los que ya hay cargados; decisión del dueño, 2026-12-18) |
 | Claude para el texto (simulador y WhatsApp simulado), con límite en la consola | **≤ 1 $** |
-| **Total de la demo** | **≤ 10 $/mes**, con tope duro |
+| **Total de la demo** | **8 $ de voz en total + ≤ 1 $/mes de texto**, con tope duro |
 
 Hasta que se ejecute la fase 2, la producción del Rincón (Railway, Supabase de producción, Vapi
 de Marta, n8n, número de teléfono) mantiene sus costes actuales. Mientras convivan, el crédito
 prepagado de la demo debe estar separado del de Marta para que el tope de la demo no corte
 llamadas reales.
 
-**Qué compran 10 $**: con un coste estimado de 0,08-0,15 $ por minuto de voz, unos 60-110
-minutos al mes; con llamadas de 2-3 minutos, unas 25-45 conversaciones. El backend reparte el
-presupuesto por días (minutos restantes entre días restantes). Si llega un pico, la web pasa al
-vídeo y nada se rompe. El coste real por minuto se confirma en la llamada de prueba.
+**Qué compran 8 $** (configuración vigente en `worker/wrangler.toml`): a 0,10-0,13 $ por minuto,
+el Worker se reserva **50 minutos en total** (`VOZ_MINUTOS_TOTAL`, no se renueva; deja margen para
+redondeos), con un tope de **10 minutos al día** (`VOZ_MINUTOS_DIA`, dos llamadas de 5 minutos),
+**5 minutos por llamada** (`VOZ_SEGUNDOS_MAX` = 300 y `maxDurationSeconds` del asistente), 3 llamadas
+al día por IP y 2 a la vez. Si se agota cualquiera de los topes, la web pasa al vídeo o al chat de
+texto y nada se rompe. Si se recarga Vapi, basta con subir `VOZ_MINUTOS_TOTAL`. El coste real por
+minuto se confirma en la llamada de prueba.
 
 ## Fases, días y dependencias
 

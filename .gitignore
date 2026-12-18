@@ -13,3 +13,6 @@ respaldos/
 scripts/test-inyeccion/resultados/
 app/capturas/
 escaparate/salida/
+
+# Secreto del webhook de Vapi mientras se conecta Cira (worker/README.md)
+.cira-webhook-secret
