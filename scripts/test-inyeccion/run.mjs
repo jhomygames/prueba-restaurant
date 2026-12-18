@@ -200,7 +200,7 @@ async function turnoModelo(sistema, mensajes, ejecutar, llamadas) {
 
 // El Worker exige un Origin de su lista (ALLOWED_ORIGINS) y un token de sesión
 // de demo, que se saca con POST /api/demo/sesion {turnstileToken}. En local, el
-// Turnstile falso del Worker acepta tokens "ok-…".
+// Turnstile falso del Worker acepta tokens "ok-sesion-…".
 const ORIGEN = process.env.CIRA_SIM_ORIGIN || "http://localhost:5173";
 let tokenSesion = process.env.CIRA_SIM_TOKEN;
 async function sesionWorker(base) {
@@ -208,7 +208,7 @@ async function sesionWorker(base) {
   const r = await fetch(`${base}/api/demo/sesion`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Origin: ORIGEN },
-    body: JSON.stringify({ turnstileToken: process.env.CIRA_TURNSTILE_TOKEN || "ok-bateria" }),
+    body: JSON.stringify({ turnstileToken: process.env.CIRA_TURNSTILE_TOKEN || "ok-sesion-bateria" }),
   });
   if (!r.ok) throw new Error(`Worker /api/demo/sesion ${r.status}: ${await r.text()}`);
   const d = await r.json();

@@ -111,7 +111,7 @@ node scripts/test-inyeccion/run.mjs                      # sin red: el servidor 
 npm install && node scripts/test-inyeccion/run.mjs --modo modelo   # con ANTHROPIC_API_KEY
 node scripts/test-inyeccion/run.mjs --modo worker --url https://cira-demo.<cuenta>.workers.dev
 # El Worker pide un Origin de su lista y una sesión de demo: CIRA_SIM_ORIGIN (por defecto
-# http://localhost:5173) y CIRA_TURNSTILE_TOKEN (en local vale "ok-…") o directamente CIRA_SIM_TOKEN.
+# http://localhost:5173) y CIRA_TURNSTILE_TOKEN (en local vale "ok-sesion-…") o directamente CIRA_SIM_TOKEN.
 ```
 
 Se pasa en cada cambio del prompt o de `agente-cira/`, y antes de publicar. El modo `modelo`
