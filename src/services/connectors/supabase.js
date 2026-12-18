@@ -17,7 +17,7 @@
  * Credenciales, en la pestaña Configuración:
  *   apiKey                -> clave de Supabase. Usa una restringida de solo
  *                            lectura sobre `reservas`, NUNCA la service_role.
- *   restauranteExternoId  -> referencia del proyecto ("klbnjqbzdtmbgfejpidq")
+ *   restauranteExternoId  -> referencia del proyecto ("<ref-proyecto-supabase>")
  *                            o su URL completa.
  */
 
@@ -61,7 +61,7 @@ async function fetchSince(creds) {
   const res = await fetch(url, {
     headers: {
       apikey: key,
-      Authorization: `Bearer ${key}`,
+      ...(key.startsWith("sb_") ? {} : { Authorization: `Bearer ${key}` }),
       Accept: "application/json",
     },
   });

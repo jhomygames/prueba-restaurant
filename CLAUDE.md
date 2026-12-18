@@ -51,7 +51,7 @@ con dos canales que comparten el mismo backend y las mismas herramientas:
   reservas directamente. Requiere `AIRTABLE_API_KEY` (Personal Access Token) y
   `AIRTABLE_BASE_ID` en `.env`. Supabase queda sin uso por ahora (se puede reintroducir si
   el proyecto escala más allá del sandbox).
-- **Base de Airtable creada (2026-07-08)**: Base ID `app4Q8A4HIcFRkFza` (nombre "Restaurant"),
+- **Base de Airtable creada (2026-07-08)**: Base ID `appXXXXXXXXXXXXXX` (nombre "Restaurant"),
   tablas `Mesas` (id `tblZE4KibHlNAsqBb`, 6 mesas de ejemplo cargadas), `Reservas` (id
   `tbl5P0DjU5QBcq2rk`), `Clientes` (id `tblBtVOq8l0fHb8kw`) — esquema exacto en
   `AIRTABLE_SCHEMA.md`. Sigue existiendo la tabla de plantilla "Table 1" sin usar (no se
@@ -63,14 +63,14 @@ con dos canales que comparten el mismo backend y las mismas herramientas:
 - **Deploy (actualizado 2026-07-08)**: backend desplegado en Railway, URL pública
   `https://prueba-restaurant-production.up.railway.app`. Repo en
   `https://github.com/jhomygames/prueba-restaurant`.
-- **Vapi Assistant creado vía API (2026-07-08)**: id `9311abda-3e54-4da5-b211-37406959505f`,
+- **Vapi Assistant creado vía API (2026-07-08)**: id `<assistant-id-sandbox>`,
   nombre "Recepcionista Restaurante (sandbox)". Modelo `claude-sonnet-4-6` (provider
   `anthropic` — Vapi todavía no soporta el id `claude-sonnet-5`, ver lista de modelos
   soportados si se necesita actualizar). Voz `11labs` (voiceId `21m00Tcm4TlvDq8ikWAM`,
   modelo `eleven_multilingual_v2`), transcriber `deepgram nova-2` en español. Tools
   apuntando a `/vapi/tools` del backend.
-- **Número de teléfono asignado (2026-07-08)**: `+15623959059` (número gratuito de Vapi,
-  provider `vapi`, id `fc4ba1ca-6517-427f-ad04-91d9db2b5f65`), ligado directo al assistant
+- **Número de teléfono asignado (2026-07-08)**: `<telefono-sandbox-vapi>` (número gratuito de Vapi,
+  provider `vapi`, id `<phone-number-id-sandbox>`), ligado directo al assistant
   de arriba. Probado con llamada real: funciona.
 - **Carta real cargada (2026-07-09)**: `menu.json` contiene la carta de la hamburguesería
   del enlace Gourmeats del usuario (https://qr.gourmeatsapp.com/slider/beAcEQMYEFlZa1dSFJ2J),
@@ -130,10 +130,10 @@ con dos canales que comparten el mismo backend y las mismas herramientas:
   alérgenos derivados de los datos reales. Ojo: Airtable omite checkbox desmarcados
   (undefined, no false) → availability se mapea con `=== true`. Verificado end-to-end
   (crear/editar/ocultar/eliminar contra Airtable real + el agente respeta Disponible).
-- **Base del tenant 1 migrada a una copia (2026-07-21)**: la base original `app4Q8A4HIcFRkFza`
+- **Base del tenant 1 migrada a una copia (2026-07-21)**: la base original `appXXXXXXXXXXXXXX`
   ("Restaurant") empezó a devolver 503 en TODAS sus tablas y tampoco cargaba en la web de
   Airtable (incidencia del lado de Airtable, no del código: las demás bases respondían bien
-  por la misma ruta). El usuario la duplicó a "Restaurant (Copia)" `appbBnqDLwBR1YCMd`, con
+  por la misma ruta). El usuario la duplicó a "Restaurant (Copia)" `appXXXXXXXXXXXXXX`, con
   los datos íntegros (15 mesas, 6 reservas, 3 clientes, 38 platos), y el registro del tenant
   `gourmeats-madrid` se apuntó a esa copia. Si la original revive, NO volver a apuntarla sin
   comparar antes los datos: la copia ya tiene escrituras nuevas.

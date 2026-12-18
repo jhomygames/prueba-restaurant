@@ -129,7 +129,7 @@ panel devolvía 500 en el login.
 ### 1. Añadir en Railway → Variables
 
 ```
-SUPABASE_URL=https://klbnjqbzdtmbgfejpidq.supabase.co
+SUPABASE_URL=https://<ref-proyecto-supabase>.supabase.co
 SUPABASE_SERVICE_KEY=<la clave secreta del proyecto>
 ```
 

@@ -14,7 +14,7 @@ require("dotenv").config();
 const db = require("../src/services/supabaseClient");
 
 const BASE = process.env.TEST_BASE_URL || "http://localhost:3111";
-const EMAIL = process.env.TEST_EMAIL || "dueno@elsazonvenezolano.com";
+const EMAIL = process.env.TEST_EMAIL;
 const PASSWORD = process.env.TEST_PASSWORD;
 
 const ctx = { restaurante: "el-sazon-venezolano" };

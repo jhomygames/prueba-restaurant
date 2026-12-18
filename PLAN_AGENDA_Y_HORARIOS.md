@@ -25,8 +25,8 @@
 > paso a paso sin tener que redescubrir el terreno. Cada fase dice **qué tocar**,
 > **qué NO tocar** y **cómo comprobar que funciona antes de pasar a la siguiente**.
 >
-> Proyecto: `C:\Users\jhoma\Documents\Claude\Agent restaurant Antony project`
-> Supabase: proyecto `klbnjqbzdtmbgfejpidq` · tenant en uso: `el-sazon-venezolano`
+> Proyecto: `<carpeta-del-proyecto>`
+> Supabase: proyecto `<ref-proyecto-supabase>` · tenant en uso: `el-sazon-venezolano`
 > Producción: `https://prueba-restaurant-production.up.railway.app`
 
 ---
@@ -127,7 +127,7 @@ comment on column turnos.hora_fin is
   'Última hora a la que se ADMITE una reserva en este turno, no la hora de cierre.';
 ```
 
-Aplicar con la herramienta `apply_migration` de Supabase (proyecto `klbnjqbzdtmbgfejpidq`),
+Aplicar con la herramienta `apply_migration` de Supabase (proyecto `<ref-proyecto-supabase>`),
 no con `execute_sql`.
 
 **Verificación:**

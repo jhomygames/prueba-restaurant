@@ -11,6 +11,36 @@ valor del registro está en poder mirar atrás y entender por qué algo es como 
 
 ---
 
+## Sesión 2026-12-17 · Higiene de seguridad (fase 1 del plan Cira)
+
+Primera fase del plan acordado para convertir Cira en demo de portafolio. Detalle y
+lista de rotación de claves en `docs/SEGURIDAD.md`.
+
+- **Historial de git escaneado** (104 commits, todas las ramas) con gitleaks 8.24.3 y
+  patrones propios: ninguna credencial real. Solo identificadores (ids de Vapi y Airtable,
+  referencia de Supabase), quitados del árbol; siguen en commits viejos, de ahí el repo
+  público nuevo y limpio.
+- **Dependencias**: servidor de 6 vulnerabilidades (1 crítica, 3 altas) a 0 sin cambiar
+  versiones mayores; panel en 0.
+- **Datos reales fuera**: teléfono de cliente, teléfono del local, correos, rutas locales e
+  ids sustituidos por ficticios, marcadores o variables de entorno.
+- **Rotación sin cortes**: el servidor acepta claves nuevas de Supabase (`sb_secret_…`, solo
+  en `apikey`) y secretos `*_PREVIO` durante el cambio; `/internal/*` compara en tiempo
+  constante.
+
+### Verificado
+
+`tsc --noEmit` y `vite build` del panel; arranque del servidor y `/health`; pruebas sin red
+`thefork-parser` y `fecha-hablada` en verde; cabeceras de Supabase con clave antigua y nueva;
+`/internal/*` y `/vapi/tools` aceptan el secreto previo solo con su variable puesta.
+
+### Pendiente
+
+Rotar las claves (las rota el dueño en sus paneles, en el orden de `docs/SEGURIDAD.md`, tras
+desplegar este cambio).
+
+---
+
 ## Sesión 2026-11-05 · Despliegue de unir mesas y verificación en local
 
 - **Subido a `origin/main`** (`c2d36f8..474c211`): unir mesas (`211c59d`), modal que espera
@@ -859,7 +889,7 @@ variable, no después.
 ## 2026-08-09 — El agente de voz pasa a escribir en la app
 
 Resuelto el misterio de las reservas sin mesa. **El teléfono nunca pasaba por
-nuestro agente.** El número +34911676905 estaba atado a otro agente, "Lumos
+nuestro agente.** El número +34910000000 estaba atado a otro agente, "Lumos
 Automation Marta", cuyas herramientas apuntaban a n8n. Sincronizamos el agente
 equivocado: el nuestro estaba perfecto, pero nadie le llamaba.
 
@@ -1440,7 +1470,7 @@ Basta con ese dato: el `phoneNumberId` es solo un respaldo por si el asistente
 no viniera identificado.
 
 **Aclaración sobre lo que se recibió**: lo que llegó etiquetado como «Phone
-number ID» era en realidad el número de teléfono (+34 911 67 69 05), no el
+number ID» era en realidad el número de teléfono (+34 910 00 00 00), no el
 identificador interno de Vapi, que es un UUID. El número se guardó como
 teléfono de contacto y la vinculación se hizo por `assistantId`, así que no
 bloqueó nada.
@@ -1491,8 +1521,8 @@ Vapi contra nuestro sistema sin perder nada por el camino.
 
 ### Lo que el análisis de esos datos reveló
 
-**Un cliente partido en dos.** El mismo número aparecía como `+34624114533` y
-como `624114533`, y como la ficha se busca por teléfono, cada forma creaba un
+**Un cliente partido en dos.** El mismo número aparecía como `+34600111222` y
+como `600111222`, y como la ficha se busca por teléfono, cada forma creaba un
 cliente distinto. Resultado: visitas y **alérgenos conocidos divididos entre dos
 fichas**, que es justo lo que la memoria de clientes debe evitar. Ahora la
 búsqueda compara por los 9 últimos dígitos y los reconoce como la misma persona.
@@ -1750,7 +1780,7 @@ versión visual en HTML.
   existe» de «no es tuyo» — que es justo lo que interesa.
 - **Incidencia externa**: la base original de Airtable empezó a devolver error
   503 en todas sus tablas y tampoco cargaba en la web de Airtable. El usuario la
-  duplicó y el sistema se apuntó a la copia (`appbBnqDLwBR1YCMd`), con los datos
+  duplicó y el sistema se apuntó a la copia (`appXXXXXXXXXXXXXX`), con los datos
   íntegros.
 
 ---

@@ -14,7 +14,7 @@
 require("dotenv").config();
 
 const BASE = process.env.TEST_BASE_URL || "http://localhost:3111";
-const EMAIL = process.env.TEST_EMAIL || "dueno@elsazonvenezolano.com";
+const EMAIL = process.env.TEST_EMAIL;
 const PASSWORD = process.env.TEST_PASSWORD;
 
 let token = "";

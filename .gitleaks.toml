@@ -1,0 +1,12 @@
+# Configuración de gitleaks para este repo: reglas por defecto + marcadores
+# de posición de la documentación, que no son secretos.
+#   gitleaks git --log-opts="--all" .
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Marcadores de posición en la documentación"
+regexes = [
+  '''(pat|app|wsp)X{10,}''',
+  '''<[a-z-]+>''',
+]

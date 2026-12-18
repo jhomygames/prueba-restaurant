@@ -10,9 +10,14 @@ require("dotenv").config({ path: path.join(PROJECT, ".env") });
 const bcrypt = require("bcryptjs");
 
 const PAT = process.env.AIRTABLE_API_KEY;
-const WORKSPACE = "wsppL40IyC9IFHp7X";
-const TENANT1_BASE = "app4Q8A4HIcFRkFza";
-const ADMIN_EMAIL = "jhomygames12@gmail.com";
+// Identificadores por entorno: no se guardan en el repo.
+const WORKSPACE = process.env.AIRTABLE_WORKSPACE_ID;
+const TENANT1_BASE = process.env.TENANT1_BASE_ID;
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL;
+if (!WORKSPACE || !TENANT1_BASE || !ADMIN_EMAIL) {
+  console.error("Faltan AIRTABLE_WORKSPACE_ID, TENANT1_BASE_ID o ADMIN_EMAIL en .env");
+  process.exit(1);
+}
 
 const H = { Authorization: `Bearer ${PAT}`, "Content-Type": "application/json" };
 
@@ -99,9 +104,9 @@ async function main() {
           GoogleReviewUrl: process.env.GOOGLE_REVIEW_URL || "",
           StaffWhatsApp: "",
           Activo: true,
-          VapiAssistantId: "9311abda-3e54-4da5-b211-37406959505f",
-          VapiPhoneNumberId: "fc4ba1ca-6517-427f-ad04-91d9db2b5f65",
-          VapiTelefono: "+15623959059",
+          VapiAssistantId: process.env.TENANT1_VAPI_ASSISTANT_ID || "",
+          VapiPhoneNumberId: process.env.TENANT1_VAPI_PHONE_NUMBER_ID || "",
+          VapiTelefono: process.env.TENANT1_VAPI_TELEFONO || "",
         },
         typecast: true,
       }),

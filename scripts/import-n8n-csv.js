@@ -9,7 +9,7 @@
  *
  * Qué hace además de copiar:
  *   - Normaliza los teléfonos y FUSIONA las fichas de cliente que eran la misma
- *     persona escrita de dos formas ("+34624114533" y "624114533").
+ *     persona escrita de dos formas ("+34600111222" y "600111222").
  *   - Convierte las alergias dictadas en las notas ("alergia al marisco") al
  *     campo estructurado `Alergias`, sin tocar la nota original.
  *   - Asigna mesa a las reservas futuras que estén confirmadas.

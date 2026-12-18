@@ -26,7 +26,7 @@ async function claveDe(slug) {
   const key = process.env.SUPABASE_SERVICE_KEY;
   const res = await fetch(
     `${url}/rest/v1/restaurantes?slug=eq.${encodeURIComponent(slug)}&select=vapi_api_key_enc`,
-    { headers: { apikey: key, Authorization: `Bearer ${key}` } }
+    { headers: { apikey: key, ...(key.startsWith("sb_") ? {} : { Authorization: `Bearer ${key}` }) } }
   );
   const clave = decrypt((await res.json())[0]?.vapi_api_key_enc);
   if (!clave) throw new Error("No se puede descifrar la clave de Vapi.");
