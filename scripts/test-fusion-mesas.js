@@ -17,7 +17,7 @@ const BASE = process.env.TEST_BASE_URL || "http://localhost:3111";
 const EMAIL = process.env.TEST_EMAIL;
 const PASSWORD = process.env.TEST_PASSWORD;
 
-const ctx = { restaurante: "el-sazon-venezolano" };
+const ctx = { restaurante: process.env.TEST_SLUG || "pruebas" };
 const FECHA = "2099-11-20";
 const creadas = [];
 

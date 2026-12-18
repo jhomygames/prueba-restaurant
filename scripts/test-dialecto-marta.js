@@ -29,7 +29,7 @@ function comprobar(titulo, condicion, detalle) {
 }
 
 (async () => {
-  const local = await registry.porSlug("el-sazon-venezolano");
+  const local = await registry.porSlug(process.env.TEST_SLUG || "pruebas");
   if (!local) throw new Error("No se encuentra el restaurante.");
   const ctx = { restaurante: local, customer_phone: TELEFONO, channel: "voz" };
 

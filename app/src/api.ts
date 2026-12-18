@@ -1,7 +1,7 @@
 /**
  * Capa de datos del panel: todo va contra la API del backend Express
  * (src/routes/staffApi.js), que a su vez lee/escribe en Supabase.
- * Airtable es la única base de datos: aquí no hay estado persistente local.
+ * Supabase es la única base de datos: aquí no hay estado persistente local.
  */
 
 import { Table, Reservation, Decoration } from './types';
@@ -28,9 +28,17 @@ export interface Dish {
   order: number;
 }
 
+/** URL del backend si está en otro dominio (VITE_API_BASE). Vacía = mismo origen. */
+export const API_BASE = String(import.meta.env.VITE_API_BASE || '').replace(/\/+$/, '');
+/** Modo demo pública: «Entrar como demo» con Turnstile en vez de usuario y contraseña. */
+export const ES_DEMO = import.meta.env.VITE_DEMO === '1';
+export const TURNSTILE_SITE_KEY = String(import.meta.env.VITE_TURNSTILE_SITE_KEY || '');
+
 // ---------- Sesión ----------
 
-const TOKEN_KEY = 'dinecontrol_token';
+// Prefijo `cira:`: en la demo el panel comparte origen con el resto de la web
+// del dueño, y su localStorage también.
+const TOKEN_KEY = 'cira:token';
 
 export interface Session {
   token: string;
@@ -57,7 +65,7 @@ function headers(): Record<string, string> {
 }
 
 async function req<T>(path: string, options: RequestInit = {}): Promise<T> {
-  const res = await fetch(path, { headers: headers(), ...options });
+  const res = await fetch(API_BASE + path, { headers: headers(), ...options });
   if (res.status === 401) {
     clearToken();
     onUnauthorized();
@@ -91,7 +99,7 @@ export class ApiError extends Error {
 // ---------- Autenticación ----------
 
 export async function login(email: string, password: string): Promise<Session> {
-  const res = await fetch('/api/auth/login', {
+  const res = await fetch(API_BASE + '/api/auth/login', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email, password }),
@@ -106,6 +114,22 @@ export async function login(email: string, password: string): Promise<Session> {
     };
     throw new Error(map[body.error] || 'No se pudo iniciar sesión.');
   }
+  setToken(body.token);
+  return body as Session;
+}
+
+/**
+ * «Entrar como demo»: el Worker comprueba el token de Turnstile y devuelve una
+ * sesión de dos horas para el restaurante ficticio.
+ */
+export async function loginDemo(turnstileToken: string): Promise<Session> {
+  const res = await fetch(API_BASE + '/api/demo/sesion', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ turnstileToken }),
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body.mensaje || 'No se pudo entrar en la demo. Recarga la página.');
   setToken(body.token);
   return body as Session;
 }
@@ -195,45 +219,19 @@ export const updateDish = (id: string, patch: Partial<Dish>) =>
 export const deleteDish = (id: string) =>
   req<{ deleted: boolean }>(`/api/menu/${id}`, { method: 'DELETE' });
 
-// ---------- Configuración del restaurante (integraciones) ----------
-
-export interface IntegrationProvider {
-  id: string;
-  label: string;
-  authMode: string;
-}
-
-export interface IntegrationSettings {
-  proveedores: IntegrationProvider[];
-  proveedor: string;
-  activa: boolean;
-  restauranteExternoId: string;
-  apiKeyMasked: string;
-  authMode: string;
-  accessToken: string;
-  webhookUrl: string;
-  ultimaSync: string;
-}
+// ---------- Configuración del restaurante ----------
 
 export interface RestaurantSettings {
   slug: string;
   nombre: string;
   googleReviewUrl: string;
   staffWhatsApp: string;
-  integracion: IntegrationSettings;
   voz: {
     configured: boolean;
     assistantId: string;
     telefono: string;
     apiKeyPropia: boolean;
     apiKeyMasked: string;
-  };
-  whatsapp: {
-    configured: boolean;
-    accountSid: string;
-    from: string;
-    authTokenMasked: string;
-    webhookUrl: string;
   };
 }
 
@@ -310,38 +308,6 @@ export const testVapi = () =>
     { method: 'POST' }
   );
 
-export const saveWhatsApp = (data: { accountSid?: string; authToken?: string; from?: string }) =>
-  req<RestaurantSettings>('/api/settings/whatsapp', { method: 'PUT', body: JSON.stringify(data) });
-
-export const testWhatsApp = (to: string) =>
-  req<{ ok: boolean; sid?: string; estado?: string; error?: string }>('/api/settings/whatsapp/test', {
-    method: 'POST',
-    body: JSON.stringify({ to }),
-  });
-
-// ---------- Plataformas de reservas externas ----------
-
-export const saveIntegration = (data: {
-  provider: string | null;
-  apiKey?: string;
-  restauranteExternoId?: string;
-}) =>
-  req<IntegrationSettings>('/api/settings/integration', {
-    method: 'PUT',
-    body: JSON.stringify(data),
-  });
-
-export const rotateIntegrationToken = () =>
-  req<IntegrationSettings & { aviso?: string }>('/api/settings/integration/rotate-token', {
-    method: 'POST',
-  });
-
-export const testIntegration = () =>
-  req<{ ok: boolean; proveedor: string; recibePor: string; problemas: string[]; nota?: string }>(
-    '/api/settings/integration/test',
-    { method: 'POST' }
-  );
-
 // Persistencia con debounce para el drag del plano: agrupa los updates de una
 // misma mesa y solo envía el último cuando el usuario deja de moverla.
 const pendingTimers = new Map<string, ReturnType<typeof setTimeout>>();
@@ -375,3 +341,87 @@ export function updateDecorationDebounced(dec: Decoration, delayMs = 700): void 
     }, delayMs)
   );
 }
+
+// ---------- Demo: voz, simulador, bandeja e información del local ----------
+
+export interface EstadoVoz {
+  disponible: boolean;
+  motivo: 'voz_no_configurada' | 'ocupado' | 'sin_presupuesto' | null;
+  minutosLibresHoy?: number;
+  /** Tope total = crédito cargado en Vapi (no se recarga). */
+  minutosGastados?: number;
+  minutosTotal?: number;
+}
+
+/** ¿Se puede llamar ahora? Si no, la página enseña el vídeo grabado. */
+export async function estadoVoz(): Promise<EstadoVoz> {
+  const res = await fetch(API_BASE + '/api/voz/estado');
+  return res.json();
+}
+
+export interface InicioVoz {
+  token: string;        // JWT público de Vapi: caduca en 2 min, solo para Cira y este origen
+  assistantId: string;
+  ticket: string;       // de un solo uso: va en variableValues.ticket al iniciar
+  segundosMax: number;
+}
+
+/**
+ * Pide permiso para una llamada web. Uso con el SDK web de Vapi:
+ *   const v = await iniciarVoz(tokenTurnstile);
+ *   const vapi = new Vapi(v.token);
+ *   vapi.start(v.assistantId, { variableValues: { ticket: v.ticket } });
+ */
+export async function iniciarVoz(turnstileToken: string): Promise<InicioVoz> {
+  const res = await fetch(API_BASE + '/api/voz/iniciar', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ turnstileToken }),
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const err = new ApiError(body.mensaje || 'No se pudo iniciar la llamada.');
+    err.codigo = body.error;
+    err.status = res.status;
+    throw err;
+  }
+  return body;
+}
+
+export interface TurnoSimulador {
+  respuesta: string;
+  herramientas: { nombre: string; args: unknown; resultado: unknown }[];
+  fin?: boolean;
+}
+
+/** Un turno de Cira por texto (simular llamada y WhatsApp simulado). */
+export const simTurno = (mensajes: { role: 'user' | 'assistant'; content: string }[]) =>
+  req<TurnoSimulador>('/api/sim/turno', { method: 'POST', body: JSON.stringify({ mensajes }) });
+
+export interface MensajeSimulado {
+  id: string;
+  type: 'confirmacion' | 'modificacion' | 'cancelacion' | 'recordatorio_24h' | 'recordatorio_1h' | 'resena' | 'aviso_encargado';
+  to: string;
+  body: string;
+  data: unknown;
+  createdAt: string;
+}
+
+/** Bandeja de «mensajes que se habrían enviado». */
+export const fetchMensajes = () => req<MensajeSimulado[]>('/api/mensajes');
+
+export interface InfoLocal {
+  id: string;
+  key: string;
+  question: string;
+  answer: string;
+  order: number;
+}
+
+export const fetchInfoLocal = () => req<InfoLocal[]>('/api/info-local');
+export const createInfoLocal = (i: Omit<InfoLocal, 'id' | 'key'> & { key?: string }) =>
+  req<InfoLocal>('/api/info-local', { method: 'POST', body: JSON.stringify(i) });
+export const updateInfoLocal = (id: string, patch: Partial<Omit<InfoLocal, 'id'>>) =>
+  req<InfoLocal>(`/api/info-local/${id}`, { method: 'PATCH', body: JSON.stringify(patch) });
+export const deleteInfoLocal = (id: string) =>
+  req<{ ok: boolean }>(`/api/info-local/${id}`, { method: 'DELETE' });

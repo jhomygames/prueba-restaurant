@@ -272,7 +272,7 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-cira-noche/60 backdrop-blur-sm">
         <motion.div
           initial={{ opacity: 0, scale: 0.95, y: 15 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -289,7 +289,7 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
                   {mesaPrincipal ? mesaPrincipal.name : 'Sin mesa asignada'}
                   {mesaFusion && ` + ${mesaFusion.name}`}
                 </span>
-                <h3 className="font-sans font-bold text-sm text-brand-text">
+                <h3 className="font-display leading-none text-xl text-brand-text">
                   {reservaActiva ? 'Gestionar Reserva' : 'Nueva Reserva de Mesa'}
                 </h3>
               </div>
@@ -307,10 +307,10 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
               
               {/* Quick Walk-in Option */}
               {!reservaActiva && table && (
-                <div className="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shrink-0">
+                <div className="p-3 bg-brand-success/10 border border-brand-success/20 rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shrink-0">
                   <div className="space-y-0.5">
-                    <h4 className="text-xs font-sans font-bold text-emerald-300 flex items-center gap-1.5">
-                      <Sparkles className="w-4.5 h-4.5 text-emerald-400 animate-pulse" />
+                    <h4 className="text-xs font-sans font-bold text-brand-success flex items-center gap-1.5">
+                      <Sparkles className="w-4.5 h-4.5 text-brand-success animate-pulse" />
                       Ocupación Express (Cliente de Paso)
                     </h4>
                     <p className="text-[10px] text-brand-muted">
@@ -321,7 +321,7 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
                     type="button"
                     disabled={guardando}
                     onClick={handleQuickSeating}
-                    className="w-full sm:w-auto bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-brand-surface font-sans font-bold text-xs px-4 py-2 rounded-lg flex items-center justify-center gap-1.5 shadow-lg shadow-emerald-500/10 transition-all cursor-pointer whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full sm:w-auto bg-brand-success hover:bg-brand-success/90 active:scale-95 text-brand-surface font-sans font-bold text-xs px-4 py-2 rounded-lg flex items-center justify-center gap-1.5 shadow-lg shadow-brand-success/10 transition-all cursor-pointer whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     ⚡ Ocupar Mesa Ya
                   </button>
@@ -600,7 +600,7 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
                     <button
                       type="button"
                       onClick={() => onSeatedReservation(reservaActiva.id)}
-                      className="flex-1 sm:flex-initial bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-400 text-xs px-3 py-2 rounded-lg font-bold font-sans cursor-pointer transition-all"
+                      className="flex-1 sm:flex-initial bg-brand-success/15 hover:bg-brand-success/25 border border-brand-success/30 text-brand-success text-xs px-3 py-2 rounded-lg font-bold font-sans cursor-pointer transition-all"
                     >
                       Sentar Comensal
                     </button>
@@ -622,7 +622,7 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
                         onClose();
                       }
                     }}
-                    className="flex-1 sm:flex-initial hover:bg-red-500/10 border border-red-500/20 text-red-400 text-xs px-3 py-2 rounded-lg font-sans cursor-pointer transition-all"
+                    className="flex-1 sm:flex-initial hover:bg-brand-danger/10 border border-brand-danger/20 text-brand-danger text-xs px-3 py-2 rounded-lg font-sans cursor-pointer transition-all"
                   >
                     Cancelar Cita
                   </button>
@@ -674,7 +674,7 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
                         setGuardando(false);
                       }
                     }}
-                    className="bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-400 font-sans font-bold text-xs px-3.5 py-2 rounded-lg transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="bg-brand-success/15 hover:bg-brand-success/25 border border-brand-success/30 text-brand-success font-sans font-bold text-xs px-3.5 py-2 rounded-lg transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     ⚡ Guardar y Sentar
                   </button>
@@ -698,7 +698,7 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
             <motion.div
               initial={{ width: 0, opacity: 0 }}
               animate={{ width: 340, opacity: 1 }}
-              className="border-t md:border-t-0 md:border-l border-brand-outline bg-[#0c1221] p-4 flex flex-col justify-between shrink-0 overflow-y-auto"
+              className="border-t md:border-t-0 md:border-l border-brand-outline bg-brand-surface-low p-4 flex flex-col justify-between shrink-0 overflow-y-auto"
             >
               <div>
                 <div className="flex items-center justify-between border-b border-brand-outline pb-2 mb-4">
@@ -754,7 +754,7 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
                       
                       <div className="relative bg-white text-black p-2.5 rounded-lg rounded-tr-none shadow text-[11px] leading-relaxed max-w-[90%] self-end">
                         <p>{getCompiledMessageText()}</p>
-                        <span className="text-[8px] text-gray-500 block text-right mt-1">
+                        <span className="text-[8px] text-brand-muted block text-right mt-1">
                           {time} ✓✓
                         </span>
                       </div>
@@ -823,8 +823,8 @@ const LocalModalCountdown: React.FC<{ seatedAt: string; customDurationMinutes: n
         <span className="text-brand-muted">Restan:</span>
         <span className={`font-mono font-bold px-1.5 py-0.5 rounded ${
           remainingMs < 15 * 60 * 1000 
-            ? 'bg-red-500/25 text-red-200 border border-red-500/40 animate-pulse' 
-            : 'bg-emerald-500/25 text-emerald-200 border border-emerald-500/40'
+            ? 'bg-brand-danger/25 text-brand-danger border border-brand-danger/40 animate-pulse' 
+            : 'bg-brand-success/25 text-brand-success border border-brand-success/40'
         }`}>
           {formatted}
         </span>
@@ -832,7 +832,7 @@ const LocalModalCountdown: React.FC<{ seatedAt: string; customDurationMinutes: n
     );
   } else {
     return (
-      <span className="font-mono font-bold text-red-400 bg-red-500/10 border border-red-500/30 px-1.5 py-0.5 rounded animate-pulse">
+      <span className="font-mono font-bold text-brand-danger bg-brand-danger/10 border border-brand-danger/30 px-1.5 py-0.5 rounded animate-pulse">
         ¡TIEMPO AGOTADO!
       </span>
     );

@@ -1,17 +1,14 @@
 /**
  * Directorio de restaurantes y usuarios, sobre Supabase.
  *
- * Sustituye a `registry.js`, que consultaba la base Registro de Airtable. La
- * diferencia importante no es de dónde lee, sino que **el restaurante ya no
- * lleva un `baseId`**: ahora es un `slug` que se usa como filtro en cada
- * consulta. Todo lo que reciba un restaurante debe pasarlo como `ctx`.
+ * El restaurante se identifica por su `slug`, que se usa como filtro en cada
+ * consulta. Todo lo que reciba un restaurante debe pasar su `ctx`.
  *
  * Se cachea en memoria un minuto porque se consulta en cada petición del panel
  * y en cada llamada del agente, y el directorio cambia de higos a brevas.
  */
 
 const db = require("../supabaseClient");
-const { decrypt } = require("../secretBox");
 
 const T_RESTAURANTES = "restaurantes";
 const T_USUARIOS = "usuarios";
@@ -42,30 +39,16 @@ function aRestaurante(fila) {
       // El guion vive fuera de la app y no debe sobrescribirse desde el panel.
       guionExterno: fila.vapi_guion_externo === true,
     },
-    whatsapp: {
-      numero: fila.whatsapp_numero || "",
-      accountSid: fila.twilio_account_sid || "",
-      authTokenEnc: fila.twilio_auth_token_enc || "",
-      from: fila.twilio_whatsapp_from || "",
-    },
-    // Se mantiene el nombre `twilio` además de `whatsapp` porque hay código
-    // que ya lo usaba; son la misma información vista desde dos sitios.
-    twilio: {
-      accountSid: fila.twilio_account_sid || "",
-      authTokenEnc: fila.twilio_auth_token_enc || "",
-      whatsappFrom: fila.twilio_whatsapp_from || "",
-    },
-    integracion: {
-      proveedor: fila.integracion_proveedor || "",
-      apiKeyEnc: fila.integracion_api_key_enc || "",
-      restauranteExternoId: fila.integracion_restaurante_id || "",
-      webhookSecretEnc: fila.integracion_webhook_secret_enc || "",
-      activa: fila.integracion_activa === true,
-      ultimaSync: fila.integracion_ultima_sync || "",
-    },
     googleReviewUrl: fila.google_review_url || "",
     staffWhatsApp: fila.staff_whatsapp || "",
     zonaHoraria: fila.zona_horaria || "Europe/Madrid",
+    prefijoTelefono: fila.prefijo_telefono || "+34",
+    // Antes no se leía: lo que se guardaba en Configuración nunca llegaba al
+    // cálculo de solapes, que usaba siempre 120.
+    duracionReservaMin: fila.duracion_reserva_min || null,
+    direccion: fila.direccion || "",
+    telefonoPublico: fila.telefono_publico || "",
+    email: fila.email || "",
   };
 }
 
@@ -114,16 +97,6 @@ async function porVapi({ assistantId, telefono }) {
     return lista.find((r) => r.vapi.telefono && clave(r.vapi.telefono) === k) || null;
   }
   return null;
-}
-
-/**
- * Resuelve el local de un WhatsApp entrante por el número AL QUE escribe el
- * cliente. Twilio lo manda como "whatsapp:+34...".
- */
-async function porWhatsApp(destino) {
-  const k = clave(destino);
-  if (!k) return null;
-  return (await todos()).find((r) => r.whatsapp.numero && clave(r.whatsapp.numero) === k) || null;
 }
 
 // ---------- Usuarios ----------
@@ -185,6 +158,9 @@ async function actualizarRestaurante(id, cambios) {
 function vapiApiKey(restaurante) {
   const enc = restaurante?.vapi?.apiKeyEnc;
   if (enc) {
+    // Se carga aquí y no arriba: secretBox usa node:crypto, y el backend de la
+    // demo (un Worker) importa este módulo sin necesitar nunca esta función.
+    const { decrypt } = require("../secretBox");
     const clave = decrypt(enc);
     if (clave) return { key: clave, source: "tenant" };
     console.error(
@@ -199,40 +175,17 @@ function vapiApiKey(restaurante) {
   return null;
 }
 
-/** Credenciales de Twilio del local, o las centrales del entorno. */
-function twilioCredentials(restaurante) {
-  const w = restaurante?.whatsapp;
-  if (w?.accountSid && w?.authTokenEnc && w?.from) {
-    const authToken = decrypt(w.authTokenEnc);
-    if (authToken) {
-      return { accountSid: w.accountSid, authToken, from: w.from, source: "tenant" };
-    }
-  }
-  const { TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_WHATSAPP_FROM } = process.env;
-  if (TWILIO_ACCOUNT_SID && TWILIO_AUTH_TOKEN && TWILIO_WHATSAPP_FROM) {
-    return {
-      accountSid: TWILIO_ACCOUNT_SID,
-      authToken: TWILIO_AUTH_TOKEN,
-      from: TWILIO_WHATSAPP_FROM,
-      source: "central",
-    };
-  }
-  return null;
-}
-
 module.exports = {
   todos,
   activos,
   porSlug,
   porVapi,
-  porWhatsApp,
   usuarioPorEmail,
   usuarioPorId,
   crearUsuario,
   actualizarUsuario,
   actualizarRestaurante,
   vapiApiKey,
-  twilioCredentials,
   invalidar,
   _formas: { aRestaurante, aUsuario },
 };

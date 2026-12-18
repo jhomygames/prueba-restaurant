@@ -19,8 +19,8 @@ interface CalendarViewProps {
  */
 const ORIGENES: Record<string, { texto: string; clase: string }> = {
   voz: { texto: 'Voz', clase: 'bg-brand-primary/10 text-brand-primary border-brand-primary/30' },
-  whatsapp: { texto: 'WhatsApp', clase: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30' },
-  thefork: { texto: 'TheFork', clase: 'bg-teal-500/10 text-teal-300 border-teal-500/30' },
+  whatsapp: { texto: 'WhatsApp', clase: 'bg-brand-success/10 text-brand-success border-brand-success/30' },
+  thefork: { texto: 'TheFork', clase: 'bg-brand-text-dim/10 text-brand-text-dim border-brand-text-dim/30' },
   demo: { texto: 'Demo', clase: 'bg-brand-outline/40 text-brand-muted border-brand-outline' },
 };
 
@@ -84,7 +84,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
         
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h3 className="font-sans font-bold text-base text-brand-text flex items-center gap-2">
+            <h3 className="font-display leading-none text-2xl text-brand-text flex items-center gap-2">
               <Calendar className="w-5 h-5 text-brand-primary" />
               Agenda de Reservas
             </h3>
@@ -195,7 +195,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                   res.status === 'completed'
                     ? 'border-brand-outline bg-brand-surface-high/30 opacity-70'
                     : res.status === 'cancelled'
-                    ? 'border-red-500/20 bg-brand-surface-high/20 opacity-60'
+                    ? 'border-brand-danger/20 bg-brand-surface-high/20 opacity-60'
                     : res.status === 'seated'
                     ? 'border-brand-secondary/30 bg-brand-secondary/5'
                     : 'border-brand-outline bg-brand-surface-high hover:border-brand-muted/30'
@@ -230,7 +230,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                       res.status === 'completed'
                         ? 'bg-brand-outline text-brand-muted'
                         : res.status === 'cancelled'
-                        ? 'bg-red-500/10 text-red-400 border border-red-500/30'
+                        ? 'bg-brand-danger/10 text-brand-danger border border-brand-danger/30'
                         : res.status === 'seated'
                         ? 'bg-brand-secondary/15 text-brand-secondary border border-brand-secondary/30'
                         : res.status === 'pending'
@@ -332,7 +332,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                         }
                       }}
                       title="Cancelar reserva"
-                      className="flex items-center justify-center p-2 hover:bg-red-500/10 border border-transparent hover:border-red-500/20 text-red-400 rounded-lg cursor-pointer transition-colors"
+                      className="flex items-center justify-center p-2 hover:bg-brand-danger/10 border border-transparent hover:border-brand-danger/20 text-brand-danger rounded-lg cursor-pointer transition-colors"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>

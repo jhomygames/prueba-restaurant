@@ -48,7 +48,7 @@ export const AgendaDelDia: React.FC<AgendaDelDiaProps> = ({
   return (
     <div className="bg-brand-surface border border-brand-outline rounded-2xl p-4 space-y-3 flex-1 min-h-0 flex flex-col">
       <div className="flex items-center justify-between gap-2 shrink-0">
-        <h3 className="font-sans font-bold text-xs text-brand-text uppercase tracking-wider flex items-center gap-1.5">
+        <h3 className="font-display leading-none text-lg text-brand-text uppercase tracking-[0.1em] flex items-center gap-1.5">
           <CalendarDays className="w-3.5 h-3.5 text-brand-primary" />
           Agenda del Día
         </h3>

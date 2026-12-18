@@ -1,0 +1,6 @@
+{
+  "name": "agente-cira",
+  "private": true,
+  "type": "module",
+  "description": "Prompt, herramientas, validación y configuración de Vapi del agente Cira. ESM sin dependencias: lo importan el Worker de demo, el servidor Node y los scripts."
+}

@@ -3,7 +3,7 @@ const db = require('../src/services/supabaseClient');
 const escribir = require('../src/services/repo/escribir');
 const agente = require('../src/services/agente');
 
-const ctx = { restaurante: 'el-sazon-venezolano' };
+const ctx = { restaurante: process.env.TEST_SLUG || 'pruebas' };
 const F = '2099-10-12';
 let fallos = 0;
 const creadas = [];

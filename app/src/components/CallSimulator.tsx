@@ -1,409 +1,253 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { Phone, PhoneOff, User, Sparkles, Users, Calendar, Check, Clock, Wrench } from 'lucide-react';
+/**
+ * Chat de texto con Cira: el visitante hace de cliente y escribe.
+ *
+ * Usa `api.simTurno` (POST /api/sim/turno), que existe con el mismo contrato en
+ * el Worker de la demo y en el Express local. Cira es el agente real: mismas
+ * herramientas que la voz, y una reserva creada aquí aparece en el plano.
+ *
+ * Antes había un «cliente simulado» que también era Claude: costaba el doble
+ * por conversación y el visitante solo miraba. Ahora prueba él, y gasta menos.
+ */
+
+import React, { useEffect, useRef, useState } from 'react';
+import { Send, X, Wrench, RotateCcw } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
-import { getToken } from '../api';
+import * as api from '../api';
+import { Aviso, CiraSimbolo } from './CiraMarca';
 
 interface CallSimulatorProps {
   isOpen: boolean;
   onClose: () => void;
-  // Se dispara cuando el agente crea la reserva en Supabase, para refrescar el plano.
+  restaurantName: string;
+  /** Cira creó, cambió o anuló una reserva: refrescar el plano. */
   onReservationCreated: () => void;
   onAddNotification: (title: string, message: string, type: 'incoming_call') => void;
 }
 
-type Sender = 'attendant' | 'customer' | 'system';
-interface Message {
-  sender: Sender;
-  text: string;
-}
+type Linea =
+  | { tipo: 'cira' | 'tu'; texto: string }
+  | { tipo: 'herramienta'; texto: string };
 
-interface Persona {
-  name: string;
-  phone: string;
-  pax: number;
-  dayPhrase: string;
-  time: string;
-  allergy: string;
-  occasion: string;
-}
-
-interface AgentTurn {
-  text: string;
-  toolActivity: { name: string; args: any }[];
-  reservationCreated: boolean;
-  reservation: any | null;
-}
-
-const MAX_TURNS = 8;
-
-const TOOL_LABELS: Record<string, string> = {
-  check_availability: 'consultó la disponibilidad de mesas',
-  create_reservation: 'registró la reserva en el sistema',
-  cancel_reservation: 'canceló la reserva',
+const ETIQUETAS: Record<string, string> = {
+  check_availability: 'consultó la disponibilidad',
+  create_reservation: 'registró la reserva',
+  modify_reservation: 'cambió la reserva',
+  cancel_reservation: 'anuló la reserva',
+  find_reservation: 'buscó la reserva',
+  notify_staff: 'avisó al encargado',
+  transfer_to_human: 'avisó al encargado',
   get_menu_info: 'revisó la carta y los alérgenos',
   get_customer_memory: 'consultó la ficha del cliente',
-  transfer_to_human: 'avisó al equipo humano',
 };
 
-// Personas de ejemplo para el cliente simulado. El agente real procesará la
-// reserva con sus herramientas; la persona solo da coherencia al rol-play.
-const PERSONAS: Persona[] = [
-  { name: 'Carlos Delgado', phone: '+34 600 000 101', pax: 4, dayPhrase: 'hoy', time: '21:00', allergy: 'ninguna', occasion: 'cena familiar' },
-  { name: 'Julia Vera', phone: '+34 600 000 102', pax: 2, dayPhrase: 'mañana', time: '14:00', allergy: 'ninguna', occasion: 'aniversario de bodas' },
-  { name: 'Silvia Olmedo', phone: '+34 600 000 103', pax: 6, dayPhrase: 'hoy', time: '20:30', allergy: 'gluten (celíaca)', occasion: 'cena entre amigos' },
-  { name: 'Marcos Ferrer', phone: '+34 600 000 104', pax: 3, dayPhrase: 'el viernes', time: '22:00', allergy: 'lácteos', occasion: 'cumpleaños' },
+const SUGERENCIAS = [
+  'Quiero reservar mañana a las 21:00 para 4',
+  '¿Qué platos tenéis sin gluten?',
+  '¿A qué hora abrís el domingo?',
+  'Somos 12 personas el sábado',
 ];
 
-function authHeaders(): Record<string, string> {
-  const h: Record<string, string> = { 'Content-Type': 'application/json' };
-  // El simulador va contra /api/call/*, que exige la sesión del panel.
-  const token = getToken();
-  if (token) h['Authorization'] = `Bearer ${token}`;
-  return h;
+/** Mismo saludo que la voz (agente-cira/prompt.js, primerMensaje). Solo se muestra. */
+const saludo = (local: string) =>
+  `Hola, soy Cira, la recepcionista virtual de ${local}. Te aviso de que soy una inteligencia artificial y esto es una demo, así que no compartas datos reales. ¿En qué te ayudo?`;
+
+const CAMBIAN_RESERVAS = new Set(['create_reservation', 'modify_reservation', 'cancel_reservation']);
+
+function cambioHecho(h: api.TurnoSimulador['herramientas'][number]): boolean {
+  const r = (h.resultado || {}) as Record<string, unknown>;
+  return CAMBIAN_RESERVAS.has(h.nombre) && (r.created === true || r.modified === true || r.cancelled === true);
 }
 
 export const CallSimulator: React.FC<CallSimulatorProps> = ({
   isOpen,
   onClose,
+  restaurantName,
   onReservationCreated,
   onAddNotification,
 }) => {
-  const [callState, setCallState] = useState<'ringing' | 'connected' | 'completed'>('ringing');
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [agentThinking, setAgentThinking] = useState(false);
-  const [customerThinking, setCustomerThinking] = useState(false);
-  const [reservationResult, setReservationResult] = useState<any | null>(null);
+  const [lineas, setLineas] = useState<Linea[]>([]);
+  const [conversacion, setConversacion] = useState<{ role: 'user' | 'assistant'; content: string }[]>([]);
+  const [texto, setTexto] = useState('');
+  const [pensando, setPensando] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [fin, setFin] = useState(false);
+  const scroll = useRef<HTMLDivElement>(null);
+  const entrada = useRef<HTMLInputElement>(null);
 
-  const personaRef = useRef<Persona>(PERSONAS[0]);
-  const activeRef = useRef(false);
-  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const reiniciar = () => {
+    setLineas([{ tipo: 'cira', texto: saludo(restaurantName) }]);
+    setConversacion([]);
+    setTexto('');
+    setError(null);
+    setFin(false);
+  };
 
   useEffect(() => {
     if (isOpen) {
-      setCallState('ringing');
-      setMessages([]);
-      setAgentThinking(false);
-      setCustomerThinking(false);
-      setReservationResult(null);
-      personaRef.current = PERSONAS[Math.floor(Math.random() * PERSONAS.length)];
-    } else {
-      activeRef.current = false;
+      reiniciar();
+      setTimeout(() => entrada.current?.focus(), 50);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
 
   useEffect(() => {
-    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
-  }, [messages, agentThinking, customerThinking]);
+    scroll.current?.scrollTo({ top: scroll.current.scrollHeight, behavior: 'smooth' });
+  }, [lineas, pensando]);
 
-  const appendMessage = (sender: Sender, text: string) => {
-    setMessages((prev) => [...prev, { sender, text }]);
-  };
+  const enviar = async (mensaje: string) => {
+    const limpio = mensaje.trim().slice(0, 800);
+    if (!limpio || pensando || fin) return;
+    const nueva = [...conversacion, { role: 'user' as const, content: limpio }];
+    setConversacion(nueva);
+    setLineas((p) => [...p, { tipo: 'tu', texto: limpio }]);
+    setTexto('');
+    setError(null);
+    setPensando(true);
+    try {
+      const r = await api.simTurno(nueva);
+      const extra: Linea[] = r.herramientas.map((h) => ({
+        tipo: 'herramienta',
+        texto: `Cira ${ETIQUETAS[h.nombre] || `usó ${h.nombre}`}`,
+      }));
+      setLineas((p) => [...p, ...extra, { tipo: 'cira', texto: r.respuesta }]);
+      setConversacion([...nueva, { role: 'assistant', content: r.respuesta }]);
 
-  const callAgent = async (history: { role: string; text: string }[]): Promise<AgentTurn> => {
-    const res = await fetch('/api/call/agent', {
-      method: 'POST',
-      headers: authHeaders(),
-      body: JSON.stringify({ history, customer_phone: personaRef.current.phone }),
-    });
-    if (!res.ok) throw new Error('agent_error');
-    return res.json();
-  };
-
-  const callCustomer = async (history: { role: string; text: string }[]): Promise<string> => {
-    const res = await fetch('/api/call/customer', {
-      method: 'POST',
-      headers: authHeaders(),
-      body: JSON.stringify({ history, persona: personaRef.current }),
-    });
-    if (!res.ok) throw new Error('customer_error');
-    const data = await res.json();
-    return data.text;
-  };
-
-  const finishCompleted = (reservation: any | null) => {
-    activeRef.current = false;
-    setReservationResult(reservation);
-    setCallState('completed');
-    if (reservation) {
-      onAddNotification(
-        'Reserva por Llamada AI',
-        `${reservation.customerName || 'Cliente'} (${reservation.pax || '?'} pax) para el ${reservation.date} a las ${reservation.time}. Creada por el agente de voz.`,
-        'incoming_call'
-      );
-      onReservationCreated();
+      const cambios = r.herramientas.filter(cambioHecho);
+      if (cambios.length) {
+        onReservationCreated();
+        const c = cambios.find((h) => h.nombre === 'create_reservation');
+        if (c) {
+          const a = (c.args || {}) as Record<string, unknown>;
+          onAddNotification(
+            'Reserva hecha por Cira',
+            `${a.customer_name || 'Cliente'} · ${a.party_size || '?'} pax · ${a.date || ''} ${a.time || ''}. Creada desde el chat de texto.`,
+            'incoming_call'
+          );
+        }
+      }
+      if (r.fin || nueva.length >= 29) setFin(true);
+    } catch (err: any) {
+      // El mensaje del backend ya viene en castellano (cuotas, presupuesto…).
+      setError(err?.message === 'sesion_expirada' ? 'La sesión de la demo ha caducado.' : err?.message || 'Cira no ha podido responder.');
+      // Se quita el último mensaje para poder reintentarlo.
+      setConversacion(conversacion);
+    } finally {
+      setPensando(false);
     }
   };
-
-  // Orquesta la llamada: agente (real, con herramientas) <-> cliente (rol-play).
-  const runCall = async () => {
-    activeRef.current = true;
-    const history: { role: string; text: string }[] = [];
-
-    for (let turn = 0; turn < MAX_TURNS && activeRef.current; turn++) {
-      // Turno del agente real
-      setAgentThinking(true);
-      let agent: AgentTurn;
-      try {
-        agent = await callAgent(history);
-      } catch {
-        if (!activeRef.current) return;
-        setAgentThinking(false);
-        appendMessage('system', 'Se ha perdido la conexión con el agente.');
-        finishCompleted(null);
-        return;
-      }
-      if (!activeRef.current) return;
-      setAgentThinking(false);
-
-      agent.toolActivity?.forEach((t) => {
-        const label = TOOL_LABELS[t.name] || `usó ${t.name}`;
-        appendMessage('system', `María ${label}`);
-      });
-      appendMessage('attendant', agent.text);
-      history.push({ role: 'agent', text: agent.text });
-
-      if (agent.reservationCreated) {
-        finishCompleted(agent.reservation);
-        return;
-      }
-
-      // Turno del cliente simulado
-      setCustomerThinking(true);
-      let customerText: string;
-      try {
-        customerText = await callCustomer(history);
-      } catch {
-        if (!activeRef.current) return;
-        setCustomerThinking(false);
-        finishCompleted(null);
-        return;
-      }
-      if (!activeRef.current) return;
-      setCustomerThinking(false);
-      appendMessage('customer', customerText);
-      history.push({ role: 'customer', text: customerText });
-    }
-
-    // Se alcanzó el límite de turnos sin cerrar reserva
-    if (activeRef.current) finishCompleted(null);
-  };
-
-  const handleAnswer = () => {
-    setCallState('connected');
-    runCall();
-  };
-
-  const handleHangUp = () => {
-    activeRef.current = false;
-    onClose();
-  };
-
-  const p = personaRef.current;
 
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-cira-noche/60 backdrop-blur-sm">
           <motion.div
-            initial={{ opacity: 0, scale: 0.9, y: 20 }}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="chat-cira-titulo"
+            initial={{ opacity: 0, scale: 0.95, y: 16 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.9, y: 20 }}
-            className="w-full max-w-lg bg-brand-surface border border-brand-outline rounded-2xl overflow-hidden shadow-2xl flex flex-col max-h-[90vh]"
+            exit={{ opacity: 0, scale: 0.95, y: 16 }}
+            className="w-full max-w-lg bg-brand-surface border border-brand-outline rounded-2xl overflow-hidden shadow-2xl flex flex-col h-[min(640px,90vh)]"
           >
-            {/* Ringing */}
-            {callState === 'ringing' && (
-              <div className="flex flex-col items-center justify-center py-16 px-6 text-center">
-                <div className="relative mb-6">
-                  <div className="absolute inset-0 bg-brand-secondary/20 rounded-full animate-ping scale-150" />
-                  <div className="relative w-20 h-20 bg-brand-secondary rounded-full flex items-center justify-center border-4 border-brand-surface">
-                    <Phone className="w-10 h-10 text-brand-surface animate-bounce" />
-                  </div>
-                </div>
-
-                <h3 className="font-sans font-bold text-2xl text-brand-text mb-1">LLAMADA ENTRANTE</h3>
-                <p className="text-sm font-mono text-brand-secondary tracking-widest mb-4">CLIENTE SIMULADO</p>
-                <div className="bg-brand-surface-low border border-brand-outline rounded-lg p-3 max-w-sm mb-8">
-                  <p className="text-xs text-brand-muted">
-                    Al contestar, la recepcionista <strong className="text-brand-text">María</strong> (el mismo agente de voz de Vapi, con sus herramientas) atenderá a un cliente simulado por Claude. Si todo va bien, <strong className="text-brand-text">la reserva se creará de verdad en Supabase</strong> y aparecerá en el plano.
-                  </p>
-                </div>
-
-                <div className="flex gap-6 w-full max-w-xs">
-                  <button
-                    onClick={handleHangUp}
-                    className="flex-1 flex items-center justify-center gap-2 py-3 bg-brand-surface-high border border-brand-outline hover:bg-brand-surface-highest transition-colors rounded-xl font-sans font-medium text-brand-text cursor-pointer"
-                  >
-                    <PhoneOff className="w-5 h-5 text-brand-secondary" />
-                    Rechazar
-                  </button>
-                  <button
-                    onClick={handleAnswer}
-                    className="flex-1 flex items-center justify-center gap-2 py-3 bg-brand-primary text-brand-surface hover:bg-brand-primary/90 transition-colors rounded-xl font-sans font-bold cursor-pointer"
-                  >
-                    <Phone className="w-5 h-5" />
-                    Contestar
-                  </button>
+            <div className="flex items-center justify-between p-4 border-b border-brand-outline bg-brand-surface-low">
+              <div className="flex items-center gap-3">
+                <CiraSimbolo className="w-8 h-8" />
+                <div>
+                  <h3 id="chat-cira-titulo" className="font-display leading-none text-2xl text-brand-text">
+                    ESCRIBE A CIRA
+                  </h3>
+                  <p className="text-[11px] text-brand-muted">Haz de cliente. Mismo agente que la voz, por texto.</p>
                 </div>
               </div>
-            )}
-
-            {/* Connected */}
-            {callState === 'connected' && (
-              <div className="flex flex-col h-full overflow-hidden">
-                <div className="flex items-center justify-between p-4 bg-brand-surface-low border-b border-brand-outline">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-brand-primary/10 rounded-full flex items-center justify-center border border-brand-primary/30">
-                      <Sparkles className="w-5 h-5 text-brand-primary animate-pulse" />
-                    </div>
-                    <div>
-                      <h4 className="font-sans font-bold text-sm text-brand-text">María · Recepción de Voz</h4>
-                      <p className="text-[10px] text-brand-primary font-mono tracking-wider">LLAMADA EN CURSO · AGENTE REAL</p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-1 h-6">
-                    <div className="w-1 bg-brand-primary rounded animate-[bounce_1s_infinite_100ms]" style={{ height: '50%' }} />
-                    <div className="w-1 bg-brand-primary rounded animate-[bounce_1s_infinite_300ms]" style={{ height: '100%' }} />
-                    <div className="w-1 bg-brand-primary rounded animate-[bounce_1s_infinite_500ms]" style={{ height: '70%' }} />
-                    <div className="w-1 bg-brand-primary rounded animate-[bounce_1s_infinite_200ms]" style={{ height: '40%' }} />
-                  </div>
-                </div>
-
-                <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-3 min-h-[280px] max-h-[420px]">
-                  {messages.map((m, idx) => {
-                    if (m.sender === 'system') {
-                      return (
-                        <div key={idx} className="flex justify-center">
-                          <div className="flex items-center gap-1.5 bg-brand-surface-low border border-brand-outline/60 text-brand-muted px-2.5 py-1 rounded-full text-[10px] font-mono">
-                            <Wrench className="w-3 h-3 text-brand-primary" />
-                            {m.text}
-                          </div>
-                        </div>
-                      );
-                    }
-                    const isAgent = m.sender === 'attendant';
-                    return (
-                      <div key={idx} className={`flex flex-col ${isAgent ? 'items-end' : 'items-start'}`}>
-                        <div className="flex items-center gap-1.5 mb-1">
-                          {isAgent ? (
-                            <>
-                              <span className="text-[10px] text-brand-muted font-sans font-medium">María (Agente)</span>
-                              <Sparkles className="w-3 h-3 text-brand-primary" />
-                            </>
-                          ) : (
-                            <>
-                              <User className="w-3 h-3 text-brand-secondary" />
-                              <span className="text-[10px] text-brand-muted font-sans font-medium">Cliente</span>
-                            </>
-                          )}
-                        </div>
-                        <div
-                          className={`max-w-[85%] px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed ${
-                            isAgent
-                              ? 'bg-brand-surface-high border border-brand-outline text-brand-text rounded-tr-none'
-                              : 'bg-brand-secondary/15 border border-brand-secondary/30 text-brand-text rounded-tl-none'
-                          }`}
-                        >
-                          {m.text}
-                        </div>
-                      </div>
-                    );
-                  })}
-
-                  {(agentThinking || customerThinking) && (
-                    <div className={`flex flex-col ${agentThinking ? 'items-end' : 'items-start'}`}>
-                      <div className="flex items-center gap-1.5 mb-1">
-                        <span className="text-[10px] text-brand-muted font-sans font-medium">
-                          {agentThinking ? 'María está atendiendo...' : 'Cliente hablando...'}
-                        </span>
-                      </div>
-                      <div className={`px-4 py-3 rounded-2xl flex items-center gap-1 ${agentThinking ? 'bg-brand-surface-high border border-brand-outline rounded-tr-none' : 'bg-brand-secondary/15 border border-brand-secondary/30 rounded-tl-none'}`}>
-                        <span className="w-1.5 h-1.5 bg-brand-primary rounded-full animate-bounce" />
-                        <span className="w-1.5 h-1.5 bg-brand-primary rounded-full animate-bounce [animation-delay:0.2s]" />
-                        <span className="w-1.5 h-1.5 bg-brand-primary rounded-full animate-bounce [animation-delay:0.4s]" />
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                <div className="p-4 bg-brand-surface-low border-t border-brand-outline">
-                  <button
-                    onClick={handleHangUp}
-                    className="w-full flex items-center justify-center gap-1.5 px-4 py-2.5 bg-brand-surface-high border border-brand-outline hover:bg-brand-surface-highest transition-colors rounded-lg font-sans text-xs text-brand-secondary cursor-pointer"
-                  >
-                    <PhoneOff className="w-4 h-4" />
-                    Colgar
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {/* Completed */}
-            {callState === 'completed' && (
-              <div className="flex flex-col items-center justify-center py-12 px-6 text-center">
-                <div className={`w-16 h-16 rounded-full flex items-center justify-center border mb-4 ${reservationResult ? 'bg-brand-primary/10 border-brand-primary/30 animate-bounce' : 'bg-brand-surface-high border-brand-outline'}`}>
-                  {reservationResult ? <Check className="w-8 h-8 text-brand-primary" /> : <Phone className="w-8 h-8 text-brand-muted" />}
-                </div>
-
-                <h3 className="font-sans font-bold text-xl text-brand-text mb-1">LLAMADA FINALIZADA</h3>
-                <p className="text-xs text-brand-primary font-mono tracking-widest mb-6">
-                  {reservationResult ? 'RESERVA CREADA EN AIRTABLE' : 'SIN RESERVA'}
-                </p>
-
-                {reservationResult ? (
-                  <div className="w-full max-w-sm bg-brand-surface-low border border-brand-outline rounded-xl p-4 text-left space-y-3.5 mb-8 relative">
-                    <div className="absolute top-3 right-3 flex items-center gap-1 bg-brand-primary/10 border border-brand-primary/30 px-2 py-0.5 rounded text-[9px] font-mono text-brand-primary">
-                      <Sparkles className="w-3 h-3" /> POR EL AGENTE
-                    </div>
-                    <h4 className="font-sans font-bold text-xs text-brand-muted tracking-wider uppercase border-b border-brand-outline pb-1.5">
-                      Detalles de la Reserva
-                    </h4>
-                    <div className="grid grid-cols-2 gap-3 text-xs">
-                      <div>
-                        <span className="text-[10px] text-brand-muted block">Cliente</span>
-                        <strong className="text-brand-text font-sans text-sm">{reservationResult.customerName || '—'}</strong>
-                      </div>
-                      <div>
-                        <span className="text-[10px] text-brand-muted block">Teléfono</span>
-                        <strong className="text-brand-text font-sans">{reservationResult.customerPhone || '—'}</strong>
-                      </div>
-                      <div>
-                        <span className="text-[10px] text-brand-muted block">Comensales</span>
-                        <strong className="text-brand-text font-mono text-sm flex items-center gap-1">
-                          <Users className="w-3.5 h-3.5 text-brand-primary" /> {reservationResult.pax || '?'}
-                        </strong>
-                      </div>
-                      <div>
-                        <span className="text-[10px] text-brand-muted block">Fecha &amp; Hora</span>
-                        <strong className="text-brand-text font-sans flex items-center gap-1">
-                          <Clock className="w-3.5 h-3.5 text-brand-primary" /> {reservationResult.date} · {reservationResult.time}
-                        </strong>
-                      </div>
-                    </div>
-                    {reservationResult.notes && (
-                      <div className="border-t border-brand-outline pt-2">
-                        <span className="text-[10px] text-brand-muted block">Observaciones</span>
-                        <p className="text-xs text-brand-text italic mt-0.5">"{reservationResult.notes}"</p>
-                      </div>
-                    )}
-                    <div className="border-t border-brand-outline pt-2 flex items-center gap-1.5 text-[10px] text-brand-muted">
-                      <Calendar className="w-3.5 h-3.5 text-brand-primary" />
-                      Ya visible en el plano y en el calendario.
-                    </div>
-                  </div>
-                ) : (
-                  <div className="w-full max-w-sm bg-brand-surface-low border border-brand-outline rounded-xl p-4 text-xs text-brand-muted mb-8">
-                    La llamada terminó sin cerrar una reserva (el cliente no confirmó o pidió otra cosa). Puedes volver a intentarlo.
-                  </div>
-                )}
-
-                <button
-                  onClick={onClose}
-                  className="w-full max-w-sm py-3 bg-brand-primary text-brand-surface hover:bg-brand-primary/90 transition-colors rounded-xl font-sans font-bold text-xs cursor-pointer"
-                >
-                  Cerrar
+              <div className="flex items-center gap-1">
+                <button onClick={reiniciar} className="p-1.5 rounded-lg text-brand-muted hover:text-brand-text cursor-pointer" aria-label="Empezar de nuevo" title="Empezar de nuevo">
+                  <RotateCcw className="w-4 h-4" />
+                </button>
+                <button onClick={onClose} className="p-1.5 rounded-lg text-brand-muted hover:text-brand-text cursor-pointer" aria-label="Cerrar">
+                  <X className="w-5 h-5" />
                 </button>
               </div>
-            )}
+            </div>
+
+            <div ref={scroll} className="flex-1 overflow-y-auto p-4 space-y-3" aria-live="polite">
+              {lineas.map((l, i) =>
+                l.tipo === 'herramienta' ? (
+                  <div key={i} className="flex justify-center">
+                    <span className="flex items-center gap-1.5 bg-brand-surface-low border border-brand-outline text-brand-muted px-2.5 py-1 rounded-full text-[10px] font-mono">
+                      <Wrench className="w-3 h-3 text-brand-primary" aria-hidden="true" />
+                      {l.texto}
+                    </span>
+                  </div>
+                ) : (
+                  <div key={i} className={`flex ${l.tipo === 'tu' ? 'justify-end' : 'justify-start'}`}>
+                    <div
+                      className={`max-w-[85%] px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed whitespace-pre-line ${
+                        l.tipo === 'tu'
+                          ? 'bg-brand-primary text-brand-surface rounded-br-none'
+                          : 'bg-brand-surface-high border border-brand-outline text-brand-text rounded-bl-none'
+                      }`}
+                    >
+                      <span className="sr-only">{l.tipo === 'tu' ? 'Tú: ' : 'Cira: '}</span>
+                      {l.texto}
+                    </div>
+                  </div>
+                )
+              )}
+              {pensando && (
+                <div className="flex justify-start" role="status" aria-label="Cira está escribiendo">
+                  <div className="px-4 py-3 rounded-2xl rounded-bl-none bg-brand-surface-high border border-brand-outline flex items-center gap-1">
+                    <span className="w-1.5 h-1.5 bg-brand-primary rounded-full animate-bounce" />
+                    <span className="w-1.5 h-1.5 bg-brand-primary rounded-full animate-bounce [animation-delay:0.2s]" />
+                    <span className="w-1.5 h-1.5 bg-brand-primary rounded-full animate-bounce [animation-delay:0.4s]" />
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="p-3 border-t border-brand-outline bg-brand-surface-low space-y-2">
+              {error && <Aviso tipo="error" compacto titulo="No se pudo enviar">{error}</Aviso>}
+              {fin && <Aviso tipo="info" compacto titulo="Conversación terminada">Empieza de nuevo para seguir probando.</Aviso>}
+              {conversacion.length === 0 && !fin && (
+                <div className="flex flex-wrap gap-1.5">
+                  {SUGERENCIAS.map((s) => (
+                    <button
+                      key={s}
+                      onClick={() => enviar(s)}
+                      className="px-2.5 py-1 rounded-full border border-brand-outline text-[11px] text-brand-text-dim hover:bg-brand-surface-high cursor-pointer"
+                    >
+                      {s}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  enviar(texto);
+                }}
+                className="flex gap-2"
+              >
+                <label htmlFor="chat-cira-entrada" className="sr-only">Tu mensaje</label>
+                <input
+                  id="chat-cira-entrada"
+                  ref={entrada}
+                  value={texto}
+                  onChange={(e) => setTexto(e.target.value)}
+                  maxLength={800}
+                  disabled={pensando || fin}
+                  placeholder="Escribe como si llamaras al restaurante…"
+                  className="flex-1 bg-brand-surface border border-brand-outline rounded-xl px-3 py-2.5 text-xs text-brand-text focus:outline-none focus:border-brand-primary disabled:opacity-60"
+                />
+                <button
+                  type="submit"
+                  disabled={!texto.trim() || pensando || fin}
+                  className="px-3.5 rounded-xl bg-brand-primary text-brand-surface disabled:opacity-50 cursor-pointer"
+                  aria-label="Enviar"
+                >
+                  <Send className="w-4 h-4" />
+                </button>
+              </form>
+            </div>
           </motion.div>
         </div>
       )}
