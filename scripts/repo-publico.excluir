@@ -1,0 +1,16 @@
+# Rutas que NO pasan al repo público (una por línea, relativas a la raíz; se
+# admiten directorios). Son documentos internos del proyecto o herramientas del
+# piloto real: nombran al restaurante piloto, identificadores de sus cuentas o
+# decisiones privadas. El repo privado actual las conserva como archivo.
+CLAUDE.md
+REGISTRO_DE_CAMBIOS.md
+docs/PLAN.md
+docs/SEGURIDAD.md
+docs/historico
+.claude
+# Utilidades de Vapi del agente antiguo (Marta), solo para el apagado del piloto
+scripts/vapi-apuntar-tools.js
+scripts/vapi-poner-secreto.js
+scripts/vapi-renombrar.js
+scripts/vapi-respaldo.js
+scripts/vapi-ver-tools.js

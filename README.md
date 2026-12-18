@@ -126,10 +126,9 @@ Plantilla comentada en [`.env.example`](.env.example) (servidor local), [`app/.e
 
 - [`docs/CASO-DE-ESTUDIO.md`](docs/CASO-DE-ESTUDIO.md): del piloto real a la demo pública.
 - [`docs/CIRA-AGENTE.md`](docs/CIRA-AGENTE.md): diseño del agente, latencia y defensa contra inyección.
-- [`docs/PLAN.md`](docs/PLAN.md): plan por fases.
-- [`docs/SEGURIDAD.md`](docs/SEGURIDAD.md): higiene y rotación de claves.
+- [`docs/VIDEO-GUION.md`](docs/VIDEO-GUION.md): guion del vídeo de la demo.
+- [`worker/README.md`](worker/README.md): backend de la demo, cuotas y voz.
 - [`escaparate/README.md`](escaparate/README.md): cómo se publica dentro de una web en Firebase Hosting.
-- [`REGISTRO_DE_CAMBIOS.md`](REGISTRO_DE_CAMBIOS.md): historial sesión a sesión.
 
 ## Autor
 
