@@ -9,6 +9,7 @@ import { CalendarView } from './components/CalendarView';
 import { ReservationModal } from './components/ReservationModal';
 import { NotificationCenter } from './components/NotificationCenter';
 import { CallSimulator } from './components/CallSimulator';
+import { LlamadaWeb } from './components/LlamadaWeb';
 import { MenuView } from './components/MenuView';
 import { CustomersView } from './components/CustomersView';
 import { SettingsView } from './components/SettingsView';
@@ -36,7 +37,9 @@ import {
   Settings as SettingsIcon,
   LogOut,
   Edit3,
-  Trash2
+  Trash2,
+  Mic,
+  MessageSquare
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
@@ -47,7 +50,7 @@ const POLL_INTERVAL_MS = 20000;
 const Panel: React.FC<{ session: Session; onLogout: () => void; theme: 'dark' | 'light'; onThemeChange: (t: 'dark' | 'light') => void }> = ({ session, onLogout, theme, onThemeChange }) => {
   // Claves de localStorage namespaceadas por local: dos restaurantes en el
   // mismo navegador no deben pisarse la decoración ni los ajustes.
-  const ns = (k: string) => `dinecontrol_${session.restaurant.slug}_${k}`;
+  const ns = (k: string) => `cira:${session.restaurant.slug}:${k}`;
   // --- Estado remoto: Airtable es la única base de datos ---
   const [tables, setTables] = useState<Table[]>([]);
   const [reservations, setReservations] = useState<Reservation[]>([]);
@@ -129,6 +132,7 @@ const Panel: React.FC<{ session: Session; onLogout: () => void; theme: 'dark' | 
   const [editingReservation, setEditingReservation] = useState<Reservation | null>(null);
   const [isBookingModalOpen, setIsBookingModalOpen] = useState<boolean>(false);
   const [isCallOpen, setIsCallOpen] = useState<boolean>(false);
+  const [isVozOpen, setIsVozOpen] = useState<boolean>(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState<boolean>(false);
   const [isConfigDropdownOpen, setIsConfigDropdownOpen] = useState<boolean>(false);
 
@@ -935,6 +939,23 @@ const Panel: React.FC<{ session: Session; onLogout: () => void; theme: 'dark' | 
               {session.user.email}
             </p>
           </div>
+          {/* Probar a Cira: voz (solo en la demo pública) y texto */}
+          <div className="flex items-center gap-2 ml-2">
+            {api.ES_DEMO && (
+              <button
+                onClick={() => setIsVozOpen(true)}
+                className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-brand-primary text-brand-surface text-xs font-bold hover:bg-brand-primary/90 cursor-pointer"
+              >
+                <Mic className="w-4 h-4" aria-hidden="true" /> Llamar a Cira
+              </button>
+            )}
+            <button
+              onClick={() => setIsCallOpen(true)}
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-brand-outline text-brand-text text-xs hover:bg-brand-surface-high cursor-pointer"
+            >
+              <MessageSquare className="w-4 h-4" aria-hidden="true" /> Escribir a Cira
+            </button>
+          </div>
         </div>
 
         {/* Central Real-time Clock & Date Control */}
@@ -1406,8 +1427,8 @@ const Panel: React.FC<{ session: Session; onLogout: () => void; theme: 'dark' | 
                           <PhoneCall className="w-4 h-4 text-brand-secondary" />
                         </div>
                         <div>
-                          <h4 className="font-sans font-bold text-xs text-brand-text">Simular LLAMADA AI</h4>
-                          <p className="text-[9px] text-brand-muted">Agente real (Claude) + reserva en Supabase</p>
+                          <h4 className="font-sans font-bold text-xs text-brand-text">Escribir a Cira</h4>
+                          <p className="text-[9px] text-brand-muted">Haz de cliente: agente real, reserva real</p>
                         </div>
                       </div>
                       <span className="text-[9px] font-mono text-brand-secondary font-bold animate-pulse shrink-0">
@@ -1612,8 +1633,19 @@ const Panel: React.FC<{ session: Session; onLogout: () => void; theme: 'dark' | 
       />
 
       {/* 2. Telefonía AI Calling Simulator Screen (agente real sobre Claude) */}
+      <LlamadaWeb
+        isOpen={isVozOpen}
+        onClose={() => setIsVozOpen(false)}
+        onTerminada={() => refreshFromServer(false)}
+        onAbrirTexto={() => {
+          setIsVozOpen(false);
+          setIsCallOpen(true);
+        }}
+      />
+
       <CallSimulator
         isOpen={isCallOpen}
+        restaurantName={restaurantName}
         onClose={() => setIsCallOpen(false)}
         onReservationCreated={() => {
           // El agente ya creó la reserva en Supabase; refrescamos el plano.
