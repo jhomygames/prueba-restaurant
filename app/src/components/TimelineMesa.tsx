@@ -108,6 +108,10 @@ export const TimelineMesa: React.FC<Props> = ({
     [reservasDelDia, duracionPorDefecto]
   );
 
+  // Al editar sin mover la hora, el bloque de la reserva ya es «esta reserva»:
+  // dibujar encima la silueta punteada con su rótulo hacía que los textos se montaran.
+  const propioBloque = bloques.find((b) => b.reserva.id === reservaEditandoId);
+
   const ajenos = bloques.filter((b) => b.reserva.id !== reservaEditandoId);
 
   const propioIni = minutosDe(horaSeleccionada);
@@ -243,9 +247,9 @@ export const TimelineMesa: React.FC<Props> = ({
                     })}
 
                     {/* La reserva que se está rellenando ahora mismo */}
-                    {propioIni >= desde && propioIni <= hasta && (
+                    {propioIni >= desde && propioIni <= hasta && !(propioBloque && propioBloque.ini === propioIni && propioBloque.fin === propioFin) && (
                       <div
-                        className={`absolute left-1 right-1 rounded-md border-2 border-dashed pointer-events-none flex items-center px-2 ${
+                        className={`absolute left-1 right-1 rounded-md border-2 border-dashed pointer-events-none flex items-start justify-end px-2 py-1 ${
                           choque ? 'border-brand-danger/70 bg-brand-danger/15' : 'border-brand-primary bg-brand-primary/15'
                         }`}
                         style={{
